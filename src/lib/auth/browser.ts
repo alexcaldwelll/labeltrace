@@ -9,6 +9,14 @@ import { createBrowserClient } from "@supabase/ssr";
 /** The one message for every failed sign-in, so no one can tell if an email has an account. */
 export const SIGN_IN_FAILED = "Email or password is wrong.";
 
+/** The one message for a wrong or expired 6-digit code (T093). */
+export const CODE_FAILED = "That code didn't work. Try again.";
+
+/** Goes to a page with a full page load, so the server sees the new sign-in cookies. */
+export function goTo(path: string): void {
+  window.location.assign(path);
+}
+
 /** The Supabase client for signing in. */
 export function createLoginClient() {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

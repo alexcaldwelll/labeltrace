@@ -173,7 +173,8 @@ People who can sign in (FR-029). Linked one-to-one to a Supabase Auth user.
   have no log rows (the log writer is T047, and the CI writer login never touches
   `log_entries`), so a test grade holds its run, its answer-key entry, and the scrubbed
   question and answer the owner reviews.
-- **Who can read it**: only the active owner (and `ai_gate_reader`, only `id`, `source`,
+- **Who can read it**: only the active owner, signed in with password and code (`aal2`,
+  T093) (and `ai_gate_reader`, only `id`, `source`,
   `test_run_id`, `needs_owner_decision`; T086). Nobody adds grades through the API.
 
 ## owner_flag_decisions
@@ -187,8 +188,8 @@ People who can sign in (FR-029). Linked one-to-one to a Supabase Auth user.
 | reason | text | Required, and not blank (FR-038) |
 | decided_at | time | Required. Set by the database (`now()`) |
 
-- **Who can use it**: only the active owner can read it or add a decision, under their
-  own ID. Nobody can change or delete a decision. `ai_gate_reader` reads only `id` and
+- **Who can use it**: only the active owner, signed in with password and code (`aal2`,
+  T093), can read it or add a decision, under their own ID. Nobody can change or delete a decision. `ai_gate_reader` reads only `id` and
   `grader_result_id` (T086).
 
 - **Disagreement rate** (FR-039, SC-011) = decisions where `agrees_with_grader = no` ÷ all
