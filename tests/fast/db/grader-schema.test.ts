@@ -87,9 +87,10 @@ function decide(graderResultId: string, ownerId: string, reason: string | null =
 }
 
 /** Acts as a signed-in user for the rest of the transaction. */
-async function signInAs(userId: string): Promise<void> {
+/** `aal`: the sign-in level, "aal1" (password only) or "aal2" (password and code, T093). */
+async function signInAs(userId: string, aal: "aal1" | "aal2" = "aal1"): Promise<void> {
   await db.query("select set_config('request.jwt.claims', $1, true)", [
-    JSON.stringify({ sub: userId, role: "authenticated" }),
+    JSON.stringify({ sub: userId, role: "authenticated", aal }),
   ]);
   await db.query("set local role authenticated");
 }
@@ -183,7 +184,7 @@ describe("grader rules (extras)", () => {
     await signInAs(reviewer);
     expect(await counts()).toEqual([0, 0]);
     await db.query("reset role");
-    await signInAs(owner);
+    await signInAs(owner, "aal2"); // T093: the owner's rules need aal2 (migration 0010)
     const [grades, decisions] = await counts();
     expect(grades).toBeGreaterThanOrEqual(1);
     expect(decisions).toBeGreaterThanOrEqual(1);
@@ -193,7 +194,7 @@ describe("grader rules (extras)", () => {
     const owner = await addPerson("owner");
     const flag = await addTestGrade("fail");
     await decide(flag, owner);
-    await signInAs(owner);
+    await signInAs(owner, "aal2"); // T093: the owner's rules need aal2 (migration 0010)
     expect(
       await failingQuery(
         "update public.owner_flag_decisions set reason = 'edited' where grader_result_id = $1",
@@ -220,5 +221,50 @@ describe("grader rules (extras)", () => {
          values ('real', 'test-grader', 'pass')`,
       ),
     ).toBe("23514");
+  });
+});
+
+describe("owner MFA in the database (T093)", () => {
+  const addDecisionAs = async (aal: "aal1" | "aal2") => {
+    const owner = await addPerson("owner");
+    const flag = await addTestGrade("fail");
+    await signInAs(owner, aal);
+    return { owner, flag };
+  };
+  const insertSql = `insert into public.owner_flag_decisions (grader_result_id, owner_id, agrees_with_grader, reason)
+     values ($1, $2, true, 'Looks right.')`;
+
+  it("an owner insert with aal1 is refused", async () => {
+    const { owner, flag } = await addDecisionAs("aal1");
+    expect(await failingQuery(insertSql, [flag, owner])).toBe("42501");
+  });
+
+  it("an owner insert with aal2 works", async () => {
+    const { owner, flag } = await addDecisionAs("aal2");
+    const { rowCount } = await db.query(insertSql, [flag, owner]);
+    expect(rowCount).toBe(1);
+  });
+
+  // Owner-approved extra (2026-11-28, T093 detail 2; decision 2A).
+  it("a password-only owner sees 0 rows in both grader tables; an aal2 owner sees them", async () => {
+    const owner = await addPerson("owner");
+    const flag = await addTestGrade("fail");
+    await decide(flag, owner);
+    const counts = async () => {
+      const grades = await db.query<{ n: number }>(
+        "select count(*)::int as n from public.grader_results",
+      );
+      const decisions = await db.query<{ n: number }>(
+        "select count(*)::int as n from public.owner_flag_decisions",
+      );
+      return [grades.rows[0]!.n, decisions.rows[0]!.n];
+    };
+    await signInAs(owner, "aal1");
+    expect(await counts()).toEqual([0, 0]);
+    await db.query("reset role");
+    await signInAs(owner, "aal2");
+    const [grades, decisions] = await counts();
+    expect(grades).toBeGreaterThanOrEqual(1);
+    expect(decisions).toBeGreaterThanOrEqual(1);
   });
 });

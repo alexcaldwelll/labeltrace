@@ -122,6 +122,44 @@ with saved sample replies.
 3. Sign in as the owner. Open `/owner/flags`, record a decision with a reason, and check
    that `/owner/grader-summary` shows the disagreement rate.
 
+### Owner MFA (T093)
+
+The owner login decides grader flags, so it needs a password **and** a 6-digit code
+from an authenticator app (sign-in level `aal2`). The database refuses owner decisions,
+and owner reads of the grader tables, without it (migration 0010).
+
+1. **Turn it on online**: Supabase dashboard → **Authentication → Multi-Factor**, and
+   make sure **Authenticator app (TOTP)** is on.
+2. **Make a separate settings file** for this one job, in the project folder:
+   `.env.online.local`. It holds only the online project's address and its publishable
+   (public) key, from the dashboard's **Project Settings → API Keys**:
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=https://<your-project-id>.supabase.co
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=<the publishable key>
+   ```
+   Git ignores it (the `.env.*` line in `.gitignore`). Don't put any other key in it,
+   and never the service role (admin) key: the setup page doesn't need one.
+3. **Run the app with that file**, from the project folder:
+   ```
+   node --env-file=.env.online.local node_modules/next/dist/bin/next dev
+   ```
+   The two values from `.env.online.local` win over the same names in `.env`. Next.js
+   still reads `.env` for other settings, but the login and setup pages use only these
+   two public values; nothing on them reads the admin key.
+4. Open `http://localhost:3000/login`, sign in with your owner email and password, then
+   open `http://localhost:3000/owner/mfa`. Choose **Start setup**, scan the QR code with
+   your authenticator app (or type in the secret), and enter one 6-digit code.
+   **Expected**: "Your authenticator app is set up." Keep the secret somewhere safe,
+   such as your password manager. Never paste it into a chat.
+5. Stop the dev server (Ctrl+C). From then on, signing in as the owner asks for a code
+   after the password.
+6. **If you lose your phone**: Supabase dashboard → **Authentication → Users** → your
+   user → remove the authenticator, then do steps 3 and 4 again.
+7. **Turn on MFA for the accounts that control the app**: GitHub (your owner account),
+   the Supabase dashboard, OpenAI, and Anthropic. Each of them can change the code, the
+   database, or the AI keys, so a stolen password alone must not be enough for any of
+   them.
+
 ## 9. GitHub checks and branch protection
 
 1. Open a test PR that changes only a README. **Expected**: `fast-tests` runs and passes.
