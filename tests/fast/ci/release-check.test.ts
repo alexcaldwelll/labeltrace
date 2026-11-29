@@ -86,6 +86,15 @@ describe("release check part 2: grader flags (T062)", () => {
       message: "1 grader flag needs your decision",
     });
   });
+
+  // Owner-approved (2026-11-29): flags from failed and incomplete runs count too.
+  it("a failed run with 1 undecided flag plus a newer passing run with none → still fails", () => {
+    const runs = [run("failed", { undecided_flags: 1 }), run("passed", { undecided_flags: 0 })];
+    expect(release({ runs })).toEqual({
+      pass: false,
+      message: "1 grader flag needs your decision",
+    });
+  });
 });
 
 // Owner-approved extra (2026-11-29, T062 detail 4).

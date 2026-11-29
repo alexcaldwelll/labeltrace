@@ -170,8 +170,8 @@ for `real` rows (data-model.md, decision 1A).
 - **AI-related** means a changed file matches any pattern in that list.
 - **Pass when**: (no AI-related files changed **or** a `test_runs` row for this commit has
   `status = passed` **and** an `answer_model` and `grader_model` that both match
-  `src/config/models.ts` at this commit) **and** that run's grader flags all have owner
-  decisions.
+  `src/config/models.ts` at this commit) **and** every grader flag from all runs of this
+  commit (passed, failed, and incomplete) has an owner decision.
 - **Fail message**: names the missing step, for example "Run the ai-tests workflow on this
   commit", "The AI test run used a different model than src/config/models.ts. Run the
   ai-tests workflow with the configured models", or "3 grader flags need your decision".
@@ -181,8 +181,8 @@ for `real` rows (data-model.md, decision 1A).
 - **Input**: a pushed `v*` tag, who pushed it, and the tagged commit ID.
 - **Pass when**: the tag was pushed by `alexcaldwelll` **and** a `test_runs` row for the
   tagged commit has `status = passed`, with both models matching `src/config/models.ts`
-  at that commit, **and** that run's grader flags all have owner decisions. Uses the same
-  check code as `ai-gate`.
+  at that commit, **and** every grader flag from all runs of this commit (passed, failed,
+  and incomplete) has an owner decision. Uses the same check code as `ai-gate`.
 - **Then**: publishes the tagged commit to Netlify's live site, using the
   `NETLIFY_AUTH_TOKEN` and `NETLIFY_SITE_ID` GitHub secrets.
 - **Fail message**: "Run the ai-tests workflow on this commit before releasing", "The AI
