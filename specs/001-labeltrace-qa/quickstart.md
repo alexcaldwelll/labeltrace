@@ -130,7 +130,7 @@ and owner reads of the grader tables, without it (migration 0010).
 
 1. **Turn it on online**: Supabase dashboard → **Authentication → Multi-Factor**, and
    make sure **Authenticator app (TOTP)** is on.
-2. **Make a separate settings file** for this one job, in the project folder:
+2. **Keep a saved copy of the online settings** in the project folder:
    `.env.online.local`. It holds only the online project's address and its publishable
    (public) key, from the dashboard's **Project Settings → API Keys**:
    ```
@@ -138,23 +138,31 @@ and owner reads of the grader tables, without it (migration 0010).
    NEXT_PUBLIC_SUPABASE_ANON_KEY=<the publishable key>
    ```
    Git ignores it (the `.env.*` line in `.gitignore`). Don't put any other key in it,
-   and never the service role (admin) key: the setup page doesn't need one.
-3. **Run the app with that file**, from the project folder:
+   and never the service role (admin) key: the setup page doesn't need one. **If you
+   rotate the publishable key**, put the new one in `.env.online.local` (and in any
+   `.env.local` you're using at that moment).
+3. **Run the app with only those settings**, from the project folder. Move your normal
+   `.env` aside first, so the online address never mixes with the local admin key:
    ```
-   node --env-file=.env.online.local node_modules/next/dist/bin/next dev
+   mv .env .env.aside
+   cp .env.online.local .env.local
+   npm run dev
    ```
-   The two values from `.env.online.local` win over the same names in `.env`. Next.js
-   still reads `.env` for other settings, but the login and setup pages use only these
-   two public values; nothing on them reads the admin key.
+   (`next dev` won't take `node --env-file=...`, so the copy into `.env.local` is how it
+   gets these settings.) Git ignores `.env.aside` and `.env.local` too.
 4. Open `http://localhost:3000/login`, sign in with your owner email and password, then
    open `http://localhost:3000/owner/mfa`. Choose **Start setup**, scan the QR code with
    your authenticator app (or type in the secret), and enter one 6-digit code.
    **Expected**: "Your authenticator app is set up." Keep the secret somewhere safe,
    such as your password manager. Never paste it into a chat.
-5. Stop the dev server (Ctrl+C). From then on, signing in as the owner asks for a code
-   after the password.
+5. **Afterward**, stop the dev server (Ctrl+C), then remove the copy and put `.env` back:
+   ```
+   rm .env.local
+   mv .env.aside .env
+   ```
+   From then on, signing in as the owner asks for a code after the password.
 6. **If you lose your phone**: Supabase dashboard → **Authentication → Users** → your
-   user → remove the authenticator, then do steps 3 and 4 again.
+   user → remove the authenticator, then do steps 3 to 5 again.
 7. **Turn on MFA for the accounts that control the app**: GitHub (your owner account),
    the Supabase dashboard, OpenAI, and Anthropic. Each of them can change the code, the
    database, or the AI keys, so a stolen password alone must not be enough for any of

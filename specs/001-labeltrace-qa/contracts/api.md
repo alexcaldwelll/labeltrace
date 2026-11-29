@@ -121,8 +121,18 @@ Any other role → HTTP 403.
 
 ### GET /api/owner/flags
 
-Grader results with `needs_owner_decision = yes` and no decision yet. Filter by `source`
-(`real` | `test`).
+Grader results with `needs_owner_decision = yes` and no decision yet, newest first, at
+most 200. Filter by `source` (`real` | `test`).
+
+```json
+{ "flags": [{ "grader_result_id": "…", "source": "test", "grade": "fail",
+  "grader_reason": "…", "grader_model": "…", "graded_at": "…",
+  "question": "scrubbed question", "answer": "the graded answer",
+  "test_run_id": "…", "test_entry_id": "refusals-001", "log_entry_id": null }] }
+```
+
+`question` and `answer` come from the grade itself for `test` rows and from its log row
+for `real` rows (data-model.md, decision 1A).
 
 ### POST /api/owner/flags/{grader_result_id}/decision
 
@@ -131,6 +141,11 @@ Grader results with `needs_owner_decision = yes` and no decision yet. Filter by 
 ```
 
 `reason` is required (FR-038). Only one decision per flag. A second one → HTTP 409.
+
+- A body that isn't valid JSON, `agrees_with_grader` that isn't true or false, or a
+  missing or blank `reason` → HTTP 400.
+- An id that isn't a UUID, isn't a grade, or is a passing grade (no flag) → HTTP 404.
+- Saved → HTTP 201.
 
 ### GET /api/owner/grader-summary
 
