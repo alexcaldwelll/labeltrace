@@ -8,7 +8,13 @@ import { decideRelease, type TestRun } from "@/lib/ci/gate";
 const models = { answer: ANSWER_MODEL.id, grader: GRADER_MODEL.id };
 
 function run(status: string, overrides: Partial<TestRun> = {}): TestRun {
-  return { status, answer_model: models.answer, grader_model: models.grader, ...overrides };
+  return {
+    status,
+    answer_model: models.answer,
+    grader_model: models.grader,
+    undecided_flags: 0,
+    ...overrides,
+  };
 }
 
 function release(input: { pusher?: string; onMain?: boolean; runs?: TestRun[] }) {
@@ -56,6 +62,45 @@ describe("release check", () => {
 
   it("passed run with matching models, owner tag on main → pass", () => {
     expect(release({ runs: [run("passed")] }).pass).toBe(true);
+  });
+});
+
+// T062: the release check uses the same flag check as ai-gate.
+describe("release check part 2: grader flags (T062)", () => {
+  it('a passed run with 3 undecided flags → fail with "3 grader flags need your decision"', () => {
+    expect(release({ runs: [run("passed", { undecided_flags: 3 })] })).toEqual({
+      pass: false,
+      message: "3 grader flags need your decision",
+    });
+  });
+
+  it("all flags decided → pass", () => {
+    expect(release({ runs: [run("passed", { undecided_flags: 0 })] }).pass).toBe(true);
+  });
+
+  // Owner-approved (2026-11-29): the release check does the same as ai-gate.
+  it("an older run has 1 undecided flag and a newer run has none → still fails", () => {
+    const runs = [run("passed", { undecided_flags: 1 }), run("passed", { undecided_flags: 0 })];
+    expect(release({ runs })).toEqual({
+      pass: false,
+      message: "1 grader flag needs your decision",
+    });
+  });
+
+  // Owner-approved (2026-11-29): flags from failed and incomplete runs count too.
+  it("a failed run with 1 undecided flag plus a newer passing run with none → still fails", () => {
+    const runs = [run("failed", { undecided_flags: 1 }), run("passed", { undecided_flags: 0 })];
+    expect(release({ runs })).toEqual({
+      pass: false,
+      message: "1 grader flag needs your decision",
+    });
+  });
+});
+
+// Owner-approved extra (2026-11-29, T062 detail 4).
+describe("release check part 2 (extras)", () => {
+  it("fails on undecided flags the same way as ai-gate", () => {
+    expect(release({ runs: [run("passed", { undecided_flags: 2 })] }).pass).toBe(false);
   });
 });
 
