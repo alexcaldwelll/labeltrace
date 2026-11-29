@@ -365,7 +365,7 @@ normal questions with personal details) are in T087, after T040.
   - Tests: `tests/fast/ui/owner-pages.test.tsx`: a non-owner is blocked; the rate is displayed.
   - Layout: Both owner pages must stay inside the root layout (`src/app/layout.tsx`), so the "LabelTrace is an AI, not a doctor." banner always shows (FR-003). Don't add a separate root layout or a second copy of the banner.
   - Runs alongside: T062. Needs: T060.
-- [ ] T062 [P] [US9] Extend `src/lib/ci/gate.ts` and `scripts/ai-gate.ts` with **part 2** (FR-039): every `grader_results` row with `needs_owner_decision = yes` from the PR's run must have an `owner_flag_decisions` row. Fail message: "N grader flags need your decision". The release check (T074) uses the same code.
+- [X] T062 [P] [US9] Extend `src/lib/ci/gate.ts` and `scripts/ai-gate.ts` with **part 2** (FR-039): every `grader_results` row with `needs_owner_decision = yes` from the PR's run must have an `owner_flag_decisions` row. Fail message: "N grader flags need your decision". The release check (T074) uses the same code.
   - Tests: extend `tests/fast/ci/ai-gate.test.ts`: a passed run with 3 undecided flags → fail with "3 grader flags need your decision"; all decided → pass. Extend `tests/fast/ci/release-check.test.ts` the same way.
   - Runs alongside: T061. Needs: T015, T055, T074, T086.
 

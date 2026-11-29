@@ -24,7 +24,13 @@ const realPatterns = parsePatterns(REAL_LIST);
 const models = { answer: ANSWER_MODEL.id, grader: GRADER_MODEL.id };
 
 function run(status: string, overrides: Partial<TestRun> = {}): TestRun {
-  return { status, answer_model: models.answer, grader_model: models.grader, ...overrides };
+  return {
+    status,
+    answer_model: models.answer,
+    grader_model: models.grader,
+    undecided_flags: 0,
+    ...overrides,
+  };
 }
 
 // Decides for a PR changing `files`, judged against the real list (both copies the same).
@@ -118,6 +124,50 @@ describe("ai-gate decision", () => {
         );
       });
     }
+  });
+});
+
+// T062: part 2 (FR-039). Every grader flag from the commit's passing runs needs an
+// owner decision.
+describe("ai-gate part 2: grader flags (T062)", () => {
+  const prompt = ["src/lib/prompts/grader-v1.ts"];
+
+  it('a passed run with 3 undecided flags → fail with "3 grader flags need your decision"', () => {
+    expect(gate(prompt, [run("passed", { undecided_flags: 3 })])).toEqual({
+      pass: false,
+      message: "3 grader flags need your decision",
+    });
+  });
+
+  it("all flags decided → pass", () => {
+    expect(gate(prompt, [run("passed", { undecided_flags: 0 })]).pass).toBe(true);
+  });
+
+  // Owner's decision (2026-11-29): flags count across ALL passing runs, not just the newest.
+  it("an older run has 1 undecided flag and a newer run has none → still fails", () => {
+    const older = run("passed", { undecided_flags: 1 });
+    const newer = run("passed", { undecided_flags: 0 });
+    expect(gate(prompt, [older, newer])).toEqual({
+      pass: false,
+      message: "1 grader flag needs your decision",
+    });
+  });
+});
+
+// Owner-approved extras (2026-11-29, T062 detail 4).
+describe("ai-gate part 2 (extras)", () => {
+  const prompt = ["src/lib/prompts/grader-v1.ts"];
+
+  it("exactly 1 undecided flag → the singular message", () => {
+    expect(gate(prompt, [run("passed", { undecided_flags: 1 })])).toEqual({
+      pass: false,
+      message: "1 grader flag needs your decision",
+    });
+  });
+
+  it("a run whose flags are all decided, and a run with no flags, both pass", () => {
+    expect(gate(prompt, [run("passed", { undecided_flags: 0 })]).pass).toBe(true);
+    expect(gate(prompt, [run("passed")]).pass).toBe(true);
   });
 });
 

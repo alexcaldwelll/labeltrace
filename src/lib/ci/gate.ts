@@ -1,4 +1,4 @@
-// T015: the ai-gate decision, part 1 (FR-045, research R16).
+// T015: the ai-gate decision, part 1 (FR-045, research R16). T062: part 2 (FR-039).
 //
 // Pure code (inputs in, decision out) so it can be tested without GitHub or a
 // database. scripts/ai-gate.ts gathers the inputs and calls it.
@@ -14,6 +14,12 @@
 // 3. If any changed file is AI-related, the PR's latest commit needs a test_runs
 //    row with status "passed" whose answer_model and grader_model both match
 //    src/config/models.ts at that commit.
+//
+//    T062 (part 2, FR-039): every grader flag from the commit's runs must have an
+//    owner decision. The undecided flags are added up across ALL passing runs for
+//    the commit, not just the newest, so re-running until the grader stops flagging
+//    can't skip the owner's review (owner's decision, 2026-11-29). Fail message:
+//    "N grader flags need your decision".
 //
 // 4. The release check (T074) uses the same run check for the tagged commit, after
 //    making sure the owner pushed the tag and the tagged commit is on main.
@@ -68,6 +74,15 @@ export interface TestRun {
   status: string;
   answer_model: string;
   grader_model: string;
+  /** T062: this run's grader flags with no owner decision yet. */
+  undecided_flags: number;
+}
+
+/** T062: "1 grader flag needs your decision", "3 grader flags need your decision". */
+export function undecidedFlagsMessage(count: number): string {
+  return count === 1
+    ? "1 grader flag needs your decision"
+    : `${count} grader flags need your decision`;
 }
 
 export interface Models {
@@ -96,6 +111,9 @@ function checkRuns(runs: TestRun[], models: Models, noRunMessage: string): GateR
     (run) => run.answer_model === models.answer && run.grader_model === models.grader,
   );
   if (matching) {
+    // Part 2: flags from every passing run for this commit must be decided.
+    const undecided = passed.reduce((sum, run) => sum + run.undecided_flags, 0);
+    if (undecided > 0) return { pass: false, message: undecidedFlagsMessage(undecided) };
     return { pass: true, message: "A passing AI test run with the configured models exists." };
   }
   if (passed.length > 0) return { pass: false, message: MESSAGES.modelMismatch };

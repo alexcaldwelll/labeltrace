@@ -4,7 +4,8 @@
 //   1. The tag must have been pushed by the owner (OWNER in src/lib/ci/gate.ts).
 //   2. The tagged commit must be on main.
 //   3. The tagged commit needs a passed test_runs row made with the models in
-//      src/config/models.ts at that commit (the same run check as ai-gate). It reads
+//      src/config/models.ts at that commit (the same run check as ai-gate), and every
+//      grader flag from its passing runs must have an owner decision (T062). It reads
 //      results with the read-only AI_GATE_DATABASE_URL login.
 //
 // Publishing to Netlify is T074b (release milestone); for now a passing check
@@ -36,10 +37,22 @@ async function readRuns(databaseUrl: string, sha: string): Promise<TestRun[]> {
   const client = new pg.Client({ connectionString: databaseUrl, connectionTimeoutMillis: 15000 });
   await client.connect();
   try {
+    // T062: each run's grader flags with no owner decision yet. ai_gate_reader may read
+    // only the columns this needs (migration 0008).
     const { rows } = await client.query<TestRun>(
-      "select status, answer_model, grader_model from public.test_runs where commit_sha = $1",
+      `select r.status, r.answer_model, r.grader_model,
+              (select count(*)::int from public.grader_results g
+                where g.test_run_id = r.id and g.needs_owner_decision
+                  and not exists (select 1 from public.owner_flag_decisions d
+                                   where d.grader_result_id = g.id)) as undecided_flags
+         from public.test_runs r
+        where r.commit_sha = $1`,
       [sha],
     );
+    // If a count is missing, stop: the gate never passes when it can't check.
+    if (rows.some((row) => !Number.isInteger(row.undecided_flags))) {
+      throw new Error("Couldn't count the undecided grader flags for this commit");
+    }
     return rows;
   } finally {
     await client.end();

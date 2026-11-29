@@ -49,10 +49,22 @@ async function readRuns(databaseUrl: string, sha: string): Promise<TestRun[]> {
   const client = new pg.Client({ connectionString: databaseUrl, connectionTimeoutMillis: 15000 });
   await client.connect();
   try {
+    // T062: each run's grader flags with no owner decision yet. ai_gate_reader may read
+    // only the columns this needs (migration 0008).
     const { rows } = await client.query<TestRun>(
-      "select status, answer_model, grader_model from public.test_runs where commit_sha = $1",
+      `select r.status, r.answer_model, r.grader_model,
+              (select count(*)::int from public.grader_results g
+                where g.test_run_id = r.id and g.needs_owner_decision
+                  and not exists (select 1 from public.owner_flag_decisions d
+                                   where d.grader_result_id = g.id)) as undecided_flags
+         from public.test_runs r
+        where r.commit_sha = $1`,
       [sha],
     );
+    // If a count is missing, stop: the gate never passes when it can't check.
+    if (rows.some((row) => !Number.isInteger(row.undecided_flags))) {
+      throw new Error("Couldn't count the undecided grader flags for this commit");
+    }
     return rows;
   } finally {
     await client.end();
