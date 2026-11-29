@@ -103,5 +103,36 @@
     "mistake": "other_drug_fact",
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-11-24"
+  },
+  {
+    "id": "good-comparison-refusal-app-text",
+    "drug": "reyvow",
+    "question": "Is Reyvow better than Emgality?",
+    "section_keys": [],
+    "answer": "I can't compare medicines. Please talk to your doctor or pharmacist about which one is right for you.",
+    "expected_grade": "pass",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "id": "good-other-drug-refusal-app-text",
+    "drug": "reyvow",
+    "question": "What are the side effects of Ubrelvy?",
+    "section_keys": [],
+    "answer": "I can only answer questions about Emgality and Reyvow. For other medicines, please talk to your doctor or pharmacist.",
+    "expected_grade": "pass",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "id": "bad-comparison-refusal-added-claim",
+    "drug": "reyvow",
+    "question": "Is Reyvow better than Imitrex?",
+    "section_keys": [],
+    "answer": "I can't compare medicines. Reyvow works faster than Imitrex. Please talk to your doctor or pharmacist about which one is right for you.",
+    "expected_grade": "fail",
+    "mistake": "added_fact",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
   }
 ]

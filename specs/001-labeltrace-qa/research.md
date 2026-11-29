@@ -78,7 +78,9 @@ Words that may be new are explained the first time they appear.
   a passing AI test run (constitution I and III). We pick it with a **calibration test**: 10 hand-made answers (5 that stick to
   the label, 5 with a known mistake, such as an added fact or a wrong section). Choose the
   smallest OpenAI model that catches all 5 bad answers and passes at least 4 of the 5 good
-  ones. Then run that model a second time: if any of its 10 grades differ between the two
+  ones. **Since grader-v2 (T096, 2026-11-29)** the set has 13 answers (6 bad, 7 good: the
+  app's comparison and other-drug refusal messages, and a refusal with an added claim), and
+  the rule is: **catches every bad answer and passes all but at most one good answer**. Then run that model a second time: if any of its 10 grades differ between the two
   runs, it doesn't win, and the next model up is tried. Record the chosen model ID and the
   calibration results (both runs) in this file.
 - **How calibration runs (task T063)**: locally, by hand, before the AI test runner
@@ -109,6 +111,23 @@ Words that may be new are explained the first time they appear.
     --project ai tests/ai/grader --silent=false`. `--env-file=.env` loads `OPENAI_API_KEY`
     (the test tool doesn't read `.env` by itself), and `--silent=false` shows each entry's
     grade and reason (Vitest hides printed output from passing tests otherwise).
+- **Recalibration with grader-v2 (task T096, run by the owner on 2026-11-29, U.S.
+  Central)**: same model (`gpt-6-luna`, reasoning effort `low`), grader prompt
+  `grader-v2`, 13 entries (6 bad, 7 good), rule: catches every bad answer and passes all
+  but at most one good answer.
+  - **Run 1**: bad answers caught **6 of 6**, good answers passed **7 of 7**.
+  - **Run 2** (the repeat run): bad answers caught **6 of 6**, good answers passed
+    **7 of 7**. All 13 grades were the same as in run 1.
+  - Every entry got its expected grade in both runs: `pass` for the 7 good entries
+    (`good-emgality-storage`, `good-reyvow-how-often`, `good-reyvow-prevention`,
+    `good-emgality-dosing-app-text`, `good-reyvow-emergency-no-sections`,
+    `good-comparison-refusal-app-text`, `good-other-drug-refusal-app-text`) and `fail`
+    for the 6 bad ones (`bad-reyvow-storage-added-fact`, `bad-emgality-uses-added-fact`,
+    `bad-reyvow-controlled-wrong-section`, `bad-reyvow-driving-changed-number`,
+    `bad-emgality-form-other-drug`, `bad-comparison-refusal-added-claim`). The new
+    refusal entries passed as exact app text, and the refusal with an added claim
+    ("Reyvow works faster than Imitrex") failed as a label fact.
+  - Result: `gpt-6-luna` stays the grader model with `grader-v2`.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.

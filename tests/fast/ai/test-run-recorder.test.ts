@@ -131,7 +131,7 @@ describe("test-run recorder", () => {
         runTests: async () => ({ passed: 1, failed: 0 }),
       }),
     );
-    expect(result.counts.signedEntries).toBe(10);
+    expect(result.counts.signedEntries).toBe(13); // 13 since grader-v2 (T096)
     expect(result.status).toBe("passed");
   });
 

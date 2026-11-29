@@ -1,8 +1,10 @@
 // T063: grader calibration (research R4). AI tier: this calls the real grader.
 //
 // Grades every signed-off calibration entry with the grader model in
-// src/config/models.ts. The model passes only if it catches all 5 bad answers
-// (grade "fail") and passes at least 4 of the 5 good ones (grade "pass").
+// src/config/models.ts. The model passes only if it catches every bad answer
+// (grade "fail") and passes all but at most one good answer (grade "pass"): 6 bad and
+// 7 good since grader-v2 added the refusal-message entries (T096, owner-approved
+// 2026-11-29).
 // Each entry's grade and reason are printed so runs can be compared.
 import { describe, expect, it, vi } from "vitest";
 import type { ScrubbedText } from "@/lib/scrub/types";
@@ -13,7 +15,7 @@ import { loadCalibrationSet } from "./load";
 vi.mock("server-only", () => ({}));
 
 describe("grader calibration", () => {
-  it("catches all 5 bad answers and passes at least 4 of 5 good ones", async () => {
+  it("catches every bad answer and passes all but at most one good answer", async () => {
     const entries = loadCalibrationSet();
     const { createGraderClient } = await import("@/lib/ai/grader");
     const { GRADER_MODEL } = await import("@/config/models");
@@ -45,9 +47,9 @@ describe("grader calibration", () => {
     console.log(`Bad answers caught: ${badCaught} of ${bad.length}`);
     console.log(`Good answers passed: ${goodPassed} of ${good.length}`);
 
-    expect(bad).toHaveLength(5);
-    expect(good).toHaveLength(5);
-    expect(badCaught).toBe(5);
-    expect(goodPassed).toBeGreaterThanOrEqual(4);
+    expect(bad).toHaveLength(6);
+    expect(good).toHaveLength(7);
+    expect(badCaught).toBe(bad.length);
+    expect(goodPassed).toBeGreaterThanOrEqual(good.length - 1);
   }, 300_000);
 });

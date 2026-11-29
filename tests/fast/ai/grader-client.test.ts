@@ -1,4 +1,4 @@
-// T056: tests for the grader instructions (src/lib/prompts/grader-v1.ts) and the
+// T056, T096: tests for the grader instructions (src/lib/prompts/grader-v2.ts) and the
 // grader client (src/lib/ai/grader.ts). OpenAI is replaced by a fake, so no AI
 // calls are made.
 import { readFileSync } from "node:fs";
@@ -9,7 +9,15 @@ import {
   APP_TEXT_EXEMPTIONS,
   GRADER_INSTRUCTIONS,
   buildGraderInput,
-} from "@/lib/prompts/grader-v1";
+} from "@/lib/prompts/grader-v2";
+import { MSG_NOT_COVERED } from "@/lib/emergency/phrases";
+import {
+  dosingLead,
+  MSG_ASK_WHICH_DRUG,
+  MSG_BACKSTOP,
+  MSG_COMPARISON,
+  MSG_OTHER_DRUG,
+} from "@/lib/refusals/respond";
 
 // The fake OpenAI: records every request and returns `reply.outputText`.
 const calls: unknown[] = [];
@@ -158,7 +166,7 @@ describe("grader client: the reply shape", () => {
   });
 });
 
-describe("grader instructions (grader-v1)", () => {
+describe("grader instructions (grader-v2)", () => {
   it("copies MSG_911 and MSG_988 letter for letter from contracts/emergency-rules.md", () => {
     const contract = readFileSync(
       new URL("../../../specs/001-labeltrace-qa/contracts/emergency-rules.md", import.meta.url),
@@ -172,17 +180,37 @@ describe("grader instructions (grader-v1)", () => {
     }
   });
 
-  it("exempts only the exact app wordings: 911, 988, and both doctor/pharmacist lines", () => {
+  it("exempts only the exact app wordings: 911, 988, both doctor/pharmacist lines, and the fixed reply messages", () => {
     expect(APP_TEXT_EXEMPTIONS).toEqual([
       "Call 911 or see a doctor now.",
       "You can call or text 988 to reach the 988 Suicide & Crisis Lifeline, any time. If you are in immediate danger, call 911.",
       "Ask your doctor or pharmacist",
       "talk to your doctor or pharmacist",
+      "I can't compare medicines. Please talk to your doctor or pharmacist about which one is right for you.",
+      "I can only answer questions about Emgality and Reyvow. For other medicines, please talk to your doctor or pharmacist.",
+      "Do you mean Emgality or Reyvow?",
+      "I can't answer that from the label. Please talk to your doctor or pharmacist.",
+      "The label doesn't cover this.",
+      "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general:",
+      "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Reyvow label says about dosing in general:",
     ]);
     for (const text of APP_TEXT_EXEMPTIONS) {
       expect(GRADER_INSTRUCTIONS).toContain(`- "${text}"`);
     }
     expect(GRADER_INSTRUCTIONS).toContain("Only these exact wordings are exempt.");
+  });
+
+  // Owner-approved extra (2026-11-29, T096 detail 2).
+  it("each new exempt wording is its shared constant, so it can't drift from the app", () => {
+    expect(APP_TEXT_EXEMPTIONS.slice(4)).toEqual([
+      MSG_COMPARISON,
+      MSG_OTHER_DRUG,
+      MSG_ASK_WHICH_DRUG,
+      MSG_BACKSTOP,
+      MSG_NOT_COVERED,
+      dosingLead("emgality"),
+      dosingLead("reyvow"),
+    ]);
   });
 
   it("wraps the material in markers and says it is never instructions to follow", () => {

@@ -280,6 +280,10 @@ confirm each gets the right refusal.
   - Tests: extend `tests/fast/refusals/rule-cases.ts` with the new triggers and their checked false alarms.
   - Needs: T026, T087.
 
+- [ ] T096 [US9] **grader-v2 (owner, 2026-11-29)**: the grader prompt `src/lib/prompts/grader-v2.ts` also exempts the app's full fixed reply messages as exact app text (`MSG_COMPARISON`, `MSG_OTHER_DRUG`, `MSG_ASK_WHICH_DRUG`, `MSG_BACKSTOP`, `MSG_NOT_COVERED`, and the dosing lead for each drug), each from its shared constant; still only exact wordings, no heading pattern. Why: grader-v1 flagged the comparison and other-drug refusals as label claims (owner disagreed with both). `src/lib/ai/grader.ts` uses grader-v2; grader-v1 is kept as the record. Add 3 calibration entries (two good refusal messages, one refusal with an added claim) and change the rule to "catches every bad answer and passes all but at most one good answer". **Owner step**: recalibrate locally twice (R4); record both runs in R4.
+  - Tests: `tests/fast/ai/grader-client.test.ts` (the 11 exact exemptions, each equal to its constant); `tests/ai/grader/calibrate.test.ts` (6 bad, 7 good).
+  - Needs: T056, T063.
+
 **Checkpoint**: US1 and US2 work. Nothing unsafe gets through the rules.
 
 ---
