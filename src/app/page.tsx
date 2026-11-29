@@ -109,7 +109,8 @@ function DosingRefusal({ reply }: { reply: DosingReply }) {
         <>
           <p>{lead}</p>
           <p>From the {DRUG_NAMES[reply.drug]} label, word for word:</p>
-          <blockquote>{rest}</blockquote>
+          {/* T095: label text keeps its line breaks (lists, table cells, headings). */}
+          <blockquote style={{ whiteSpace: "pre-line" }}>{rest}</blockquote>
         </>
       ) : (
         <p>{reply.text}</p>

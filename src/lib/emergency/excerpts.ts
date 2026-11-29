@@ -40,10 +40,13 @@ export function drugsNamed(rawText: string): Drug[] {
   return (["emgality", "reyvow"] as const).filter((drug) => found.has(drug));
 }
 
-/** Splits label text into sentences at ".", "!", or "?" followed by a space. */
+/**
+ * Splits label text into sentences at ".", "!", or "?" followed by a space, and at
+ * every line break (T095: list, table cell, and heading boundaries).
+ */
 export function splitSentences(text: string): string[] {
   return text
-    .split(/(?<=[.!?])\s+/)
+    .split(/\n+|(?<=[.!?])\s+/)
     .map((sentence) => sentence.trim())
     .filter((sentence) => sentence !== "");
 }

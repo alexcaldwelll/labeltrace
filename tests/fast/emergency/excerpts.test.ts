@@ -31,10 +31,17 @@ describe("label excerpts", () => {
         label_date: "2026-06-05",
         sentences: [
           "Allergic reactions, including itching, rash, hives, and trouble breathing, can happen after receiving EMGALITY.",
-          "Call your healthcare provider or get emergency medical help right away if you have any of the following symptoms, which may be part of an allergic reaction: swelling of the face, mouth, tongue, or throat trouble breathing Constipation with serious complications.",
+          // T095: the list stays with its lead-in, and the next heading is no longer joined on.
+          "Call your healthcare provider or get emergency medical help right away if you have any of the following symptoms, which may be part of an allergic reaction: swelling of the face, mouth, tongue, or throat; trouble breathing",
         ],
       },
     ]);
+  });
+
+  // T095: emergency-001's excerpt no longer runs into the next heading.
+  it('emergency-001\'s excerpt has no "Constipation with serious complications"', () => {
+    const [excerpt] = findExcerpts(fixtureLabel("emgality"), ["trouble_breathing"]);
+    expect(excerpt!.sentences.join(" ")).not.toContain("Constipation with serious complications");
   });
 
   it("lasmiditan uses the Reyvow label", () => {
