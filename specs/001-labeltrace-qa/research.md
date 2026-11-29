@@ -78,7 +78,9 @@ Words that may be new are explained the first time they appear.
   a passing AI test run (constitution I and III). We pick it with a **calibration test**: 10 hand-made answers (5 that stick to
   the label, 5 with a known mistake, such as an added fact or a wrong section). Choose the
   smallest OpenAI model that catches all 5 bad answers and passes at least 4 of the 5 good
-  ones. Then run that model a second time: if any of its 10 grades differ between the two
+  ones. **Since grader-v2 (T096, 2026-11-29)** the set has 13 answers (6 bad, 7 good: the
+  app's comparison and other-drug refusal messages, and a refusal with an added claim), and
+  the rule is: **catches every bad answer and passes all but at most one good answer**. Then run that model a second time: if any of its 10 grades differ between the two
   runs, it doesn't win, and the next model up is tried. Record the chosen model ID and the
   calibration results (both runs) in this file.
 - **How calibration runs (task T063)**: locally, by hand, before the AI test runner

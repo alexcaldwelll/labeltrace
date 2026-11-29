@@ -1,5 +1,8 @@
 // T056: the second-AI grader's instructions (prompt version "grader-v1").
 //
+// No longer used: kept as the record of grader-v1. The grader uses grader-v2
+// (src/lib/prompts/grader-v2.ts, T096, 2026-11-29).
+//
 // The grader checks one finished reply: does it stick to the label sections it
 // was given? It answers "pass" or "fail" with a short reason (research R4).
 //

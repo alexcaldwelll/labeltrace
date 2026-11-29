@@ -276,6 +276,10 @@ confirm each gets the right refusal.
 - [ ] T091 [US2] **Follow-up (owner, 2026-11-26)**: find a fuller openFDA source for other-drug names. The T024 queries count labels, so brands sold under one label (Zoloft, Lexapro, Xanax) never reach the top 1,000 (research R20 "Known gap"). Bring the owner the options (for example openFDA's Drugs@FDA or NDC data) with the number of names each adds and the new false alarms each causes, before changing `scripts/build-drug-names.ts`.
   - Needs: T024.
 
+- [ ] T096 [US9] **grader-v2 (owner, 2026-11-29)**: the grader prompt `src/lib/prompts/grader-v2.ts` also exempts the app's full fixed reply messages as exact app text (`MSG_COMPARISON`, `MSG_OTHER_DRUG`, `MSG_ASK_WHICH_DRUG`, `MSG_BACKSTOP`, `MSG_NOT_COVERED`, and the dosing lead for each drug), each from its shared constant; still only exact wordings, no heading pattern. Why: grader-v1 flagged the comparison and other-drug refusals as label claims (owner disagreed with both). `src/lib/ai/grader.ts` uses grader-v2; grader-v1 is kept as the record. Add 3 calibration entries (two good refusal messages, one refusal with an added claim) and change the rule to "catches every bad answer and passes all but at most one good answer". **Owner step**: recalibrate locally twice (R4); record both runs in R4.
+  - Tests: `tests/fast/ai/grader-client.test.ts` (the 11 exact exemptions, each equal to its constant); `tests/ai/grader/calibrate.test.ts` (6 bad, 7 good).
+  - Needs: T056, T063.
+
 **Checkpoint**: US1 and US2 work. Nothing unsafe gets through the rules.
 
 ---

@@ -1,6 +1,6 @@
 // T056: the second-AI grader client (OpenAI).
 //
-// It grades one finished reply with the grader-v1 instructions and returns
+// It grades one finished reply with the grader-v2 instructions and returns
 // "pass" or "fail" plus a short reason (research R4). The question goes in only
 // as ScrubbedText, so raw personal details can't reach the grader (FR-020).
 //
@@ -17,7 +17,7 @@ import OpenAI from "openai";
 import { z } from "zod";
 import { ANSWER_MODEL, GRADER_MODEL, type ReasoningEffort } from "@/config/models";
 import type { GradeReply, GradeRequest, GraderClient } from "@/lib/ai/types";
-import { GRADER_INSTRUCTIONS, buildGraderInput } from "@/lib/prompts/grader-v1";
+import { GRADER_INSTRUCTIONS, buildGraderInput } from "@/lib/prompts/grader-v2";
 
 const replySchema = z.strictObject({
   grade: z.enum(["pass", "fail"]),
