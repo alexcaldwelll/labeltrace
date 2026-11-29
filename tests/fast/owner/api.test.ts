@@ -21,6 +21,7 @@ function fakeStore(overrides: Partial<OwnerStore> = {}): OwnerStore {
     listFlags: async () => [],
     addDecision: async () => "saved",
     decisions: async () => [],
+    gaveUp: async () => [],
     ...overrides,
   };
 }
