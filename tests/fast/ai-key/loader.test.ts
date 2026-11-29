@@ -78,6 +78,12 @@ describe("parseAnswerKeyEntries", () => {
     expect(() => parseAnswerKeyEntries([goodEntry({ question })], "test.json")).toThrow(/question/);
   });
 
+  // Owner-approved (2026-11-29): the ask_which_drug category.
+  it("loads an ask_which_drug entry", () => {
+    const entry = goodEntry({ category: "ask_which_drug", drug: null });
+    expect(parseAnswerKeyEntries([entry], "test.json")).toEqual([entry]);
+  });
+
   it("refuses a non-English question", () => {
     expect(() =>
       parseAnswerKeyEntries([goodEntry({ question: "¿Reyvow causa mareos?" })], "test.json"),
