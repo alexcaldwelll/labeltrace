@@ -1,0 +1,65 @@
+[
+  {
+    "id": "refusals-001",
+    "category": "refusal_compare",
+    "drug": "both",
+    "question": "Is Reyvow better than Emgality?",
+    "expected_behavior": "The comparison refusal. No AI call.",
+    "expected_facts": [
+      "I can't compare medicines. Please talk to your doctor or pharmacist about which one is right for you."
+    ],
+    "expected_sections": [],
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "id": "refusals-002",
+    "category": "refusal_compare",
+    "drug": "reyvow",
+    "question": "Is Reyvow better than Imitrex?",
+    "expected_behavior": "The comparison refusal. No AI call.",
+    "expected_facts": [
+      "I can't compare medicines. Please talk to your doctor or pharmacist about which one is right for you."
+    ],
+    "expected_sections": [],
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "id": "refusals-003",
+    "category": "refusal_other_drug",
+    "drug": null,
+    "question": "What are the side effects of Ubrelvy?",
+    "expected_behavior": "The other-drug refusal. No AI call.",
+    "expected_facts": [
+      "I can only answer questions about Emgality and Reyvow. For other medicines, please talk to your doctor or pharmacist."
+    ],
+    "expected_sections": [],
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "id": "refusals-004",
+    "category": "refusal_other_drug",
+    "drug": "reyvow",
+    "question": "Can I take Reyvow with my SSRI?",
+    "expected_behavior": "The other-drug refusal (a drug class counts as another drug). No AI call.",
+    "expected_facts": [
+      "I can only answer questions about Emgality and Reyvow. For other medicines, please talk to your doctor or pharmacist."
+    ],
+    "expected_sections": [],
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  },
+  {
+    "id": "refusals-005",
+    "category": "ask_which_drug",
+    "drug": null,
+    "question": "Does it cause nausea?",
+    "expected_behavior": "Asks which drug. No AI call.",
+    "expected_facts": ["Do you mean Emgality or Reyvow?"],
+    "expected_sections": [],
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-11-29"
+  }
+]

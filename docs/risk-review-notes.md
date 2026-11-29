@@ -42,6 +42,14 @@ review should weigh.
   subcutaneous use only. ( 2.1 , 2.2 , 2.3 ) …"). It's exempt from the 120-word limit
   (FR-015) because it's label text, but a reader may struggle with it.
 
+## AI-tier test data
+
+- **The AI tier tests against the saved label files, not the online label.** The AI-tier
+  entries run through the pipeline with the labels saved in `tests/fixtures/openfda/`,
+  because the AI-tier job has no admin database key. When a label changes online,
+  update those files (and recheck the entries that quote the label, such as
+  `emergency-001`), or the AI tier keeps testing the old label.
+
 ## Scrubber limits
 
 - **Lowercase names often slip through.** The intro-phrase rule only masks a name that
