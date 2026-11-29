@@ -5,7 +5,7 @@
 //   2. The tagged commit must be on main.
 //   3. The tagged commit needs a passed test_runs row made with the models in
 //      src/config/models.ts at that commit (the same run check as ai-gate), and every
-//      grader flag from its passing runs must have an owner decision (T062). It reads
+//      grader flag from all of its runs must have an owner decision (T062). It reads
 //      results with the read-only AI_GATE_DATABASE_URL login.
 //
 // Publishing to Netlify is T074b (release milestone); for now a passing check

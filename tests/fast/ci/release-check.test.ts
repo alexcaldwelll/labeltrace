@@ -77,6 +77,15 @@ describe("release check part 2: grader flags (T062)", () => {
   it("all flags decided → pass", () => {
     expect(release({ runs: [run("passed", { undecided_flags: 0 })] }).pass).toBe(true);
   });
+
+  // Owner-approved (2026-11-29): the release check does the same as ai-gate.
+  it("an older run has 1 undecided flag and a newer run has none → still fails", () => {
+    const runs = [run("passed", { undecided_flags: 1 }), run("passed", { undecided_flags: 0 })];
+    expect(release({ runs })).toEqual({
+      pass: false,
+      message: "1 grader flag needs your decision",
+    });
+  });
 });
 
 // Owner-approved extra (2026-11-29, T062 detail 4).

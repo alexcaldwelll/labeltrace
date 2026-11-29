@@ -16,9 +16,10 @@
 //    src/config/models.ts at that commit.
 //
 //    T062 (part 2, FR-039): every grader flag from the commit's runs must have an
-//    owner decision. The undecided flags are added up across ALL passing runs for
-//    the commit, not just the newest, so re-running until the grader stops flagging
-//    can't skip the owner's review (owner's decision, 2026-11-29). Fail message:
+//    owner decision. The undecided flags are added up across ALL runs for the commit
+//    (passed, failed, and incomplete), not just the newest passing one, so re-running
+//    until the grader stops flagging, or past a failed run, can't skip the owner's
+//    review (owner's decisions, 2026-11-29). Fail message:
 //    "N grader flags need your decision".
 //
 // 4. The release check (T074) uses the same run check for the tagged commit, after
@@ -111,8 +112,8 @@ function checkRuns(runs: TestRun[], models: Models, noRunMessage: string): GateR
     (run) => run.answer_model === models.answer && run.grader_model === models.grader,
   );
   if (matching) {
-    // Part 2: flags from every passing run for this commit must be decided.
-    const undecided = passed.reduce((sum, run) => sum + run.undecided_flags, 0);
+    // Part 2: flags from every run for this commit (passed, failed, incomplete) must be decided.
+    const undecided = runs.reduce((sum, run) => sum + run.undecided_flags, 0);
     if (undecided > 0) return { pass: false, message: undecidedFlagsMessage(undecided) };
     return { pass: true, message: "A passing AI test run with the configured models exists." };
   }
