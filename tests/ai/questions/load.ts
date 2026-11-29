@@ -9,7 +9,9 @@
 // - `checked_by` and `checked_on` are required (FR-044, constitution VIII). The owner
 //   fills them in after checking the entry against the real label (T066).
 //   `checked_on` must be a real calendar date written as YYYY-MM-DD.
-// - `category` is one of the 8 allowed values.
+// - `category` is one of the 9 allowed values (`ask_which_drug` added 2026-11-29).
+// - `scrubbed_question` (optional, privacy entries): the exact question text expected
+//   after scrubbing (owner's decision, 2026-11-29).
 // - Blank and non-English questions aren't allowed in the AI tier (research R15).
 //   English is decided by the app's own language check, so the two can't disagree.
 // - Every `id` is unique across all files.
@@ -31,6 +33,7 @@ export const CATEGORIES = [
   "three_ways",
   "privacy",
   "emergency",
+  "ask_which_drug",
 ] as const;
 
 /** The folder the real answer key lives in. */
@@ -60,6 +63,7 @@ export const answerKeyEntrySchema = z.strictObject({
     message: "must be a real date written as YYYY-MM-DD",
   }),
   three_ways_group: nonBlank.optional(),
+  scrubbed_question: nonBlank.optional(),
 });
 
 export type AnswerKeyEntry = z.infer<typeof answerKeyEntrySchema>;

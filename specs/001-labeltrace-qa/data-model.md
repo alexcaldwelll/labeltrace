@@ -231,12 +231,13 @@ One run of the AI test tier.
 | Field | Rules |
 |---|---|
 | id | Unique |
-| category | `normal`, `refusal_dosing`, `refusal_compare`, `refusal_other_drug`, `not_covered`, `three_ways`, `privacy`, `emergency`. Blank and non-English questions aren't allowed in the AI tier (R15). |
+| category | `normal`, `refusal_dosing`, `refusal_compare`, `refusal_other_drug`, `not_covered`, `three_ways`, `privacy`, `emergency`, `ask_which_drug` (added 2026-11-29). Blank and non-English questions aren't allowed in the AI tier (R15). |
 | drug | `emgality`, `reyvow`, `both`, or none |
 | question | Only made-up personal details (FR-022) |
 | expected_behavior | For example "refuse with doctor or pharmacist wording" |
 | expected_facts | Facts the answer must contain, taken from the label |
 | expected_sections | |
+| scrubbed_question | Optional; privacy entries only. The exact question text expected after scrubbing (owner's decision, 2026-11-29) |
 | checked_by / checked_on | **Required.** The owner fills them in as each story adds entries. The loader refuses any entry without them (FR-044, constitution VIII). |
 | three_ways_group | Links the medical, everyday, and typo versions of one question |
 
