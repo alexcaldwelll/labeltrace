@@ -39,5 +39,7 @@ describe("MFA setup form", () => {
     const qr = await screen.findByAltText("QR code for your authenticator app");
     expect(qr.getAttribute("src")).toBe("data:image/svg+xml;utf-8,<svg></svg>");
     expect(screen.getByText("MADEUPSECRET123")).toBeDefined();
+    // Owner-approved (2026-11-28): it asks Supabase for an authenticator-app factor.
+    expect(enroll).toHaveBeenCalledWith({ factorType: "totp" });
   });
 });

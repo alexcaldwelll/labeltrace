@@ -51,11 +51,15 @@ function publicSettings(): { url: string; anonKey: string } {
   return { url, anonKey };
 }
 
-/** A Supabase connection for the signed-in user of this request (from its cookies). */
-export async function createSessionClient(): Promise<SessionClient> {
+/**
+ * The Supabase connection for the signed-in user of this request (from its cookies),
+ * with the public key. Queries through it follow the database's access rules for that
+ * user (T060: the owner routes query as the owner, decision 1A).
+ */
+export async function createSessionSupabase() {
   const { url, anonKey } = publicSettings();
   const store = await cookies();
-  const supabase = createServerClient(url, anonKey, {
+  return createServerClient(url, anonKey, {
     cookies: {
       getAll: () => store.getAll(),
       setAll(cookiesToSet) {
@@ -67,6 +71,11 @@ export async function createSessionClient(): Promise<SessionClient> {
       },
     },
   });
+}
+
+/** The access checks' view of the signed-in user of this request. */
+export async function createSessionClient(): Promise<SessionClient> {
+  const supabase = await createSessionSupabase();
   return {
     async userId() {
       const { data, error } = await supabase.auth.getUser();
