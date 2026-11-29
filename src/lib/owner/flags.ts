@@ -42,6 +42,17 @@ export type FlagItem = {
 
 export type DecisionOutcome = "saved" | "duplicate" | "not_found" | "forbidden";
 
+/** A real answer the grader couldn't grade after 5 tries (T061, data-model.md). */
+export type GaveUpEntry = {
+  id: string;
+  created_at: string;
+  answer_type: string;
+  scrubbed_question: string | null;
+};
+
+/** At most this many gave-up entries are listed (the newest first). */
+export const GAVE_UP_LIMIT = 200;
+
 /** What the routes read and write. The real one queries as the owner; tests pass a fake. */
 export interface OwnerStore {
   listFlags(source: "real" | "test" | undefined, limit: number): Promise<FlagItem[]>;
@@ -52,6 +63,8 @@ export interface OwnerStore {
     reason: string;
   }): Promise<DecisionOutcome>;
   decisions(): Promise<{ decided_at: string; agrees_with_grader: boolean }[]>;
+  /** T061: log entries with grading_status = grading_gave_up, the newest first. */
+  gaveUp(limit: number): Promise<GaveUpEntry[]>;
 }
 
 export interface OwnerDeps {
@@ -272,6 +285,17 @@ export async function sessionOwnerStore(): Promise<OwnerStore> {
         .select("decided_at, agrees_with_grader");
       if (error) throw new Error(`Couldn't read the decisions (${error.code}).`);
       return data as { decided_at: string; agrees_with_grader: boolean }[];
+    },
+    async gaveUp(limit) {
+      // The owner can read log_entries because the owner counts as a reviewer (0006).
+      const { data, error } = await supabase
+        .from("log_entries")
+        .select("id, created_at, answer_type, scrubbed_question")
+        .eq("grading_status", "grading_gave_up")
+        .order("created_at", { ascending: false })
+        .limit(limit);
+      if (error) throw new Error(`Couldn't read the gave-up entries (${error.code}).`);
+      return data as GaveUpEntry[];
     },
   };
 }
