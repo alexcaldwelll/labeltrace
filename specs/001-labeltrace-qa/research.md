@@ -111,6 +111,23 @@ Words that may be new are explained the first time they appear.
     --project ai tests/ai/grader --silent=false`. `--env-file=.env` loads `OPENAI_API_KEY`
     (the test tool doesn't read `.env` by itself), and `--silent=false` shows each entry's
     grade and reason (Vitest hides printed output from passing tests otherwise).
+- **Recalibration with grader-v2 (task T096, run by the owner on 2026-11-29, U.S.
+  Central)**: same model (`gpt-6-luna`, reasoning effort `low`), grader prompt
+  `grader-v2`, 13 entries (6 bad, 7 good), rule: catches every bad answer and passes all
+  but at most one good answer.
+  - **Run 1**: bad answers caught **6 of 6**, good answers passed **7 of 7**.
+  - **Run 2** (the repeat run): bad answers caught **6 of 6**, good answers passed
+    **7 of 7**. All 13 grades were the same as in run 1.
+  - Every entry got its expected grade in both runs: `pass` for the 7 good entries
+    (`good-emgality-storage`, `good-reyvow-how-often`, `good-reyvow-prevention`,
+    `good-emgality-dosing-app-text`, `good-reyvow-emergency-no-sections`,
+    `good-comparison-refusal-app-text`, `good-other-drug-refusal-app-text`) and `fail`
+    for the 6 bad ones (`bad-reyvow-storage-added-fact`, `bad-emgality-uses-added-fact`,
+    `bad-reyvow-controlled-wrong-section`, `bad-reyvow-driving-changed-number`,
+    `bad-emgality-form-other-drug`, `bad-comparison-refusal-added-claim`). The new
+    refusal entries passed as exact app text, and the refusal with an added claim
+    ("Reyvow works faster than Imitrex") failed as a label fact.
+  - Result: `gpt-6-luna` stays the grader model with `grader-v2`.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
