@@ -6,7 +6,8 @@ import { describe, expect, it, vi } from "vitest";
 // This runs as plain test code, not Next.js server code, so let the server-only files load.
 vi.mock("server-only", () => ({}));
 
-const { decisionResponse, listFlagsResponse, summaryResponse } = await import("@/lib/owner/flags");
+const { decisionResponse, listFlagsResponse, MESSAGES, summaryResponse } =
+  await import("@/lib/owner/flags");
 const { requireOwner } = await import("@/lib/auth/session");
 type OwnerDeps = import("@/lib/owner/flags").OwnerDeps;
 type OwnerStore = import("@/lib/owner/flags").OwnerStore;
@@ -69,6 +70,8 @@ describe("owner routes (T060)", () => {
       deps(OWNER, fakeStore({ addDecision: async () => "duplicate" })),
     );
     expect(reply.status).toBe(409);
+    // Owner-approved (2026-11-28): the exact error text.
+    expect(await reply.json()).toEqual({ error: MESSAGES.duplicate });
   });
 
   it("6 disagreements out of 40 → rate 0.15 with the right month counts", async () => {
@@ -107,6 +110,8 @@ describe("owner routes (extras)", () => {
   it("signed out → 401", async () => {
     const reply = await listFlagsResponse(list(), deps({ ok: false, status: 401 }));
     expect(reply.status).toBe(401);
+    // Owner-approved (2026-11-28): the exact error text.
+    expect(await reply.json()).toEqual({ error: MESSAGES.signIn });
   });
 
   it("an owner signed in with only a password (aal1) → 403", async () => {
@@ -130,6 +135,8 @@ describe("owner routes (extras)", () => {
       deps(OWNER),
     );
     expect(reply.status).toBe(400);
+    // Owner-approved (2026-11-28): the exact error text.
+    expect(await reply.json()).toEqual({ error: MESSAGES.reasonRequired });
   });
 
   it("a wrong type for agrees_with_grader → 400", async () => {
