@@ -54,7 +54,10 @@ export default function EmergencyReply({ reply }: { reply: EmergencyReplyFields 
               <div key={excerpt.section}>
                 <h3>{excerpt.section}</h3>
                 {excerpt.sentences.map((sentence, index) => (
-                  <blockquote key={index}>{sentence}</blockquote>
+                  // T095: label text keeps its line breaks (lists, table cells, headings).
+                  <blockquote key={index} style={{ whiteSpace: "pre-line" }}>
+                    {sentence}
+                  </blockquote>
                 ))}
               </div>
             ))}

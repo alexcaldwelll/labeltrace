@@ -9,6 +9,7 @@
 // Note: scripts/seed-labels.ts imports this file and Node runs that script directly
 // by stripping out the type labels. So this file can't use `enum` or `namespace`,
 // and any import it adds needs its full `.ts` file ending.
+import { buildSectionText } from "./structure.ts";
 
 /** openFDA field name → section name people see. The order here is the order shown. */
 export const SECTION_NAMES: Readonly<Record<string, string>> = {
@@ -63,6 +64,10 @@ export type LabelSection = {
  * openFDA stores each field as a list of text pieces; they're joined with a blank
  * line between them. Fields that are missing, empty, only spaces, or not text are
  * skipped, so every section returned has real text.
+ *
+ * T095: when openFDA also sends a marked-up copy of the section (`<field>_table`), the
+ * text gets line breaks at its lists, table cells, headings, and paragraphs
+ * (src/lib/labels/structure.ts). No word is ever added, dropped, or changed.
  */
 export function labelSections(record: Readonly<Record<string, unknown>>): LabelSection[] {
   const sections: LabelSection[] = [];
@@ -75,7 +80,12 @@ export function labelSections(record: Readonly<Record<string, unknown>>): LabelS
       .filter((piece) => piece !== "")
       .join("\n\n");
     if (text === "") continue;
-    sections.push({ field_key: fieldKey, display_name: displayName, text });
+    const markup = record[`${fieldKey}_table`];
+    const markupPieces = Array.isArray(markup)
+      ? markup.filter((piece): piece is string => typeof piece === "string")
+      : [];
+    const structured = markupPieces.length > 0 ? buildSectionText(text, markupPieces) : text;
+    sections.push({ field_key: fieldKey, display_name: displayName, text: structured });
   }
   return sections;
 }
