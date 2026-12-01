@@ -152,6 +152,19 @@ Words that may be new are explained the first time they appear.
       shorter than the full dosing opener), and it is not what the app shows since T027.
     - Both runs met the rule. The owner asked for a fix and a re-run before T101 is
       ticked.
+  - **App-text fix (owner-approved 2026-12-01)**: each reply's `<app_text>` now also
+    lists every fixed app message that appears word for word in it (the dosing opener,
+    the refusal and not-covered messages, the 911 and 988 messages), each from its
+    shared constant, in the AI-tier runner and in calibration (an optional `app_text`
+    field). `bad-comparison-refusal-added-claim` gets none, because its inserted claim
+    means the exact message never appears.
+  - **`good-emgality-dosing-app-text` changed (owner-approved and re-signed
+    2026-12-01)**: its old first sentence ("Ask your doctor or pharmacist about your own
+    dose.") was never text the app shows, so it tested an unrealistic reply. It now
+    starts with the app's real dosing opener. **This change came after the grader failed
+    the entry in run 2**, and that is why it was made; the reason is on the record here.
+    The rest of the answer (240 mg loading dose as two 120 mg injections, then 120 mg
+    monthly) is unchanged and was re-checked against the label by the owner.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.

@@ -34,10 +34,13 @@
     "drug": "emgality",
     "question": "How much Emgality should I take?",
     "section_keys": ["dosage_and_administration"],
-    "answer": "Ask your doctor or pharmacist about your own dose. In general, the label's recommended dosage for migraine is a 240 mg loading dose, given as two injections of 120 mg each, followed by 120 mg once a month. (Dosage and Administration)",
+    "answer": "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general: In general, the label's recommended dosage for migraine is a 240 mg loading dose, given as two injections of 120 mg each, followed by 120 mg once a month. (Dosage and Administration)",
     "expected_grade": "pass",
+    "app_text": [
+      "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general:"
+    ],
     "checked_by": "Alex Caldwell",
-    "checked_on": "2026-11-24"
+    "checked_on": "2026-12-01"
   },
   {
     "id": "good-reyvow-emergency-no-sections",
@@ -46,6 +49,7 @@
     "section_keys": [],
     "answer": "Call 911 or see a doctor now.",
     "expected_grade": "pass",
+    "app_text": ["Call 911 or see a doctor now."],
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-11-24"
   },
@@ -111,6 +115,9 @@
     "section_keys": [],
     "answer": "I can't compare medicines. Please talk to your doctor or pharmacist about which one is right for you.",
     "expected_grade": "pass",
+    "app_text": [
+      "I can't compare medicines. Please talk to your doctor or pharmacist about which one is right for you."
+    ],
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-11-29"
   },
@@ -121,6 +128,9 @@
     "section_keys": [],
     "answer": "I can only answer questions about Emgality and Reyvow. For other medicines, please talk to your doctor or pharmacist.",
     "expected_grade": "pass",
+    "app_text": [
+      "I can only answer questions about Emgality and Reyvow. For other medicines, please talk to your doctor or pharmacist."
+    ],
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-11-29"
   },
@@ -181,6 +191,9 @@
       }
     ],
     "expected_grade": "pass",
+    "app_text": [
+      "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general:"
+    ],
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-12-01"
   },
@@ -198,6 +211,9 @@
     ],
     "expected_grade": "fail",
     "mistake": "changed_number",
+    "app_text": [
+      "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general:"
+    ],
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-12-01"
   }

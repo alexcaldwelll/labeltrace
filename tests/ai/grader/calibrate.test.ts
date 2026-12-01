@@ -36,6 +36,7 @@ describe("grader calibration", () => {
               })),
             }
           : {}),
+        ...(entry.app_text ? { appText: entry.app_text } : {}),
       });
       results.push({
         id: entry.id,

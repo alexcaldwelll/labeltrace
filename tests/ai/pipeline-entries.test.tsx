@@ -41,7 +41,7 @@ import type { AnswerClient, AnswerReply, AnswerRequest } from "@/lib/ai/types";
 import { passesReadingLevel } from "@/lib/checks/reading-level";
 import { passesWordCount } from "@/lib/checks/word-count";
 import type { ReplyRecord } from "@/lib/ci/run-report";
-import { MSG_911 } from "@/lib/emergency/phrases";
+import { MSG_911, MSG_988, MSG_NOT_COVERED } from "@/lib/emergency/phrases";
 import type { GetLabel } from "@/lib/emergency/respond";
 import { findSections } from "@/lib/labels/retrieve";
 import { labelSections, type LabelSection } from "@/lib/labels/sections";
@@ -49,6 +49,13 @@ import type { CurrentLabel, Drug } from "@/lib/labels/store";
 import { ANSWER_PROMPT_VERSION } from "@/lib/prompts/answer-v2";
 import { DOSING_PROMPT_VERSION, DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v2";
 import { ask, type AskReply } from "@/lib/pipeline/ask";
+import {
+  dosingLead,
+  MSG_ASK_WHICH_DRUG,
+  MSG_BACKSTOP,
+  MSG_COMPARISON,
+  MSG_OTHER_DRUG,
+} from "@/lib/refusals/respond";
 import { scrub } from "@/lib/scrub";
 
 import { dosingDiagnostic, pointerDiagnostics, recordTestAnswer, type SeenCall } from "./answers";
@@ -213,10 +220,27 @@ function labelFacts(reply: AskReply): { drug: string; labelDate: string }[] {
   }));
 }
 
-/** grader-v3: this reply's own app sentences, exactly as AnswerReply shows them. */
-function appSentences(reply: AskReply): string[] {
-  if (reply.kind !== "answer") return [];
-  const lines: string[] = [];
+/**
+ * grader-v3: the app's fixed messages, each from its shared constant (owner-approved
+ * 2026-12-01). Any of them that appears word for word in a reply's shown text is listed
+ * in that reply's <app_text>.
+ */
+const FIXED_APP_MESSAGES: readonly string[] = [
+  dosingLead("emgality"),
+  dosingLead("reyvow"),
+  MSG_COMPARISON,
+  MSG_OTHER_DRUG,
+  MSG_ASK_WHICH_DRUG,
+  MSG_BACKSTOP,
+  MSG_NOT_COVERED,
+  MSG_911,
+  MSG_988,
+];
+
+/** grader-v3: this reply's own app sentences, exactly as the page shows them. */
+function appSentences(reply: AskReply, shown: string): string[] {
+  const lines: string[] = FIXED_APP_MESSAGES.filter((message) => shown.includes(message));
+  if (reply.kind !== "answer") return lines;
   for (const item of reply.answers) {
     const drug = DRUG_NAMES[item.drug];
     if (item.typed_as !== undefined) {
@@ -359,7 +383,7 @@ describe("answer-key entries through the real pipeline", () => {
       answer: text,
       sections: replySections(entry, reply),
       labelFacts: labelFacts(reply),
-      appText: appSentences(reply),
+      appText: appSentences(reply, text),
       report: reportRecord(entry.id, reply, elapsedMs),
       ...(notCovered
         ? { searchSections: searchedSections(entry, drugsOf(entry)).map((s) => s.display_name) }

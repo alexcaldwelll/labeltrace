@@ -2,6 +2,14 @@
 // Uses made-up entries, plus a raw read of the real file. No AI calls.
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { MSG_911, MSG_988, MSG_NOT_COVERED } from "@/lib/emergency/phrases";
+import {
+  dosingLead,
+  MSG_ASK_WHICH_DRUG,
+  MSG_BACKSTOP,
+  MSG_COMPARISON,
+  MSG_OTHER_DRUG,
+} from "@/lib/refusals/respond";
 import { CALIBRATION_FILE, parseCalibrationEntries } from "../../ai/grader/load";
 
 function goodEntry(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -64,5 +72,31 @@ describe("the real calibration file", () => {
     }[];
     expect(raw.filter((e) => e.expected_grade === "pass")).toHaveLength(9);
     expect(raw.filter((e) => e.expected_grade === "fail")).toHaveLength(8);
+  });
+});
+
+// grader-v3 app text (owner-approved 2026-12-01).
+describe("calibration app_text", () => {
+  it("an entry with app_text loads", () => {
+    const [entry] = parseCalibrationEntries([goodEntry({ app_text: [MSG_COMPARISON] })]);
+    expect(entry?.app_text).toEqual([MSG_COMPARISON]);
+  });
+
+  it("every app_text line in the real file is exactly one of the app's fixed messages", () => {
+    const fixed = [
+      dosingLead("emgality"),
+      dosingLead("reyvow"),
+      MSG_COMPARISON,
+      MSG_OTHER_DRUG,
+      MSG_ASK_WHICH_DRUG,
+      MSG_BACKSTOP,
+      MSG_NOT_COVERED,
+      MSG_911,
+      MSG_988,
+    ];
+    const raw = JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")) as { app_text?: string[] }[];
+    const lines = raw.flatMap((entry) => entry.app_text ?? []);
+    expect(lines.length).toBeGreaterThan(0);
+    for (const line of lines) expect(fixed).toContain(line);
   });
 });
