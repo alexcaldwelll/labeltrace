@@ -10,25 +10,32 @@
 //   8. Log                   (T047) exactly one row for every reply
 //   9. Grading sample        (T057) pick some AI answers for the grader
 //
-// Steps 1 to 4 work so far. The other steps are empty slots that later tasks fill in.
-// A question that isn't refused at step 4 gets a "try again later" reply for now, so
-// nothing is ever made up.
+// Steps 1 to 7 work (T040). Steps 8 and 9 are empty slots that later tasks fill in.
+//
+// T040: the whole reply has a 9-second limit, starting when ask() is called (FR-053).
+// Every AI call shares that deadline. Steps 5–7 run once per drug (answer.ts); with
+// both drugs named they run at the same time. Then the results are combined, highest
+// rule first: urgent (an emergency reply, FR-057) → refusal (the backstop) → try again
+// → the answer items. The real answer AI is used unless a test passes in a fake; if it
+// can't start (for example, no API key), that counts as the AI being down.
 //
 // Privacy: the raw question stays in memory only. This file never logs, saves, or
 // sends it back in a reply (FR-021). From step 3 on, every step gets only the scrubbed
 // text. An unexpected error in any step is logged through the server logger, with the
 // raw question cut out of its message, and gets "try again later" (owner-approved
 // 2026-11-27), so the route always answers with one of the contract's replies.
-import type { AnswerClient } from "@/lib/ai/types";
+import type { AnswerClient, UrgentGroup } from "@/lib/ai/types";
 import {
   buildEmergencyReply,
   type EmergencyReplyFields,
   type GetLabel,
 } from "@/lib/emergency/respond";
+import type { CurrentLabel, Drug } from "@/lib/labels/store";
 import { serverLog } from "@/lib/log/server-log";
 import { buildRefusalReply, type RefusalReplyFields } from "@/lib/refusals/respond";
 import { scrub } from "@/lib/scrub";
-import type { AnswerTypeReplyFields } from "./answer-type";
+import { answerForDrug, TOTAL_LIMIT_MS, type AnswerItem, type DrugOutcome } from "./answer";
+import { replyForAnswerType, type AnswerTypeReplyFields } from "./answer-type";
 import { isEnglish } from "./language";
 
 /** Shown on every reply (FR-003). */
@@ -55,15 +62,13 @@ export type AskReply = ReplyBase &
     | { kind: "try_again"; text: string }
     | EmergencyReplyFields
     | RefusalReplyFields
-    // T029: made by answer-type.ts once the answer step exists (T040).
     | AnswerTypeReplyFields
+    | { kind: "answer"; answers: AnswerItem[] }
   );
 
 /**
  * What the steps use. Tests pass fakes; the real ones are used when nothing is
- * passed. The answer AI is used only for personal-dosing summaries so far (T027).
- * There is no real one until T039, so without a fake those get "try again later".
- * Emergency tests pass a fake one to prove it is never called.
+ * passed (T040). Emergency tests pass a fake answer AI to prove it is never called.
  */
 export interface AskDeps {
   /** Reads a drug's current saved label (default: the database, T011). */
@@ -113,9 +118,20 @@ function withTruncated(reply: AskReply, truncated: boolean): AskReply {
   return truncated ? { ...reply, truncated: true } : reply;
 }
 
+/** The real answer AI, created the first time it's needed; null if it can't start. */
+async function realAnswerAI(): Promise<AnswerClient | undefined> {
+  try {
+    const { createAnswerClient } = await import("@/lib/ai/anthropic");
+    return createAnswerClient();
+  } catch {
+    return undefined;
+  }
+}
+
 /** Runs a question through the steps and returns the reply. */
 export async function ask(question: string, deps: AskDeps = {}): Promise<AskReply> {
-  const reply = await answer(question, deps);
+  const deadline = Date.now() + TOTAL_LIMIT_MS;
+  const reply = await answer(question, deps, deadline);
 
   // Step 8: log (T047). Exactly one row for every reply, including blank and
   // non-English ones (those rows hold no question text, FR-055).
@@ -125,16 +141,16 @@ export async function ask(question: string, deps: AskDeps = {}): Promise<AskRepl
   return reply;
 }
 
-async function answer(question: string, deps: AskDeps): Promise<AskReply> {
+async function answer(question: string, deps: AskDeps, deadline: number): Promise<AskReply> {
   try {
-    return await steps(question, deps);
+    return await steps(question, deps, deadline);
   } catch (error) {
     serverLog.error("ask_failed", error, { removeFromMessage: question });
     return { kind: "try_again", text: TRY_AGAIN_TEXT, disclaimer: DISCLAIMER };
   }
 }
 
-async function steps(question: string, deps: AskDeps): Promise<AskReply> {
+async function steps(question: string, deps: AskDeps, deadline: number): Promise<AskReply> {
   // Step 1: emergency check (T022, FR-004, FR-008). Runs on the full raw question,
   // in memory, before the 1,000-character cut, the language check, scrubbing, and
   // everything else, so an emergency phrase anywhere is still caught. A match
@@ -150,23 +166,100 @@ async function steps(question: string, deps: AskDeps): Promise<AskReply> {
   // later step gets only this text.
   const scrubbed = scrub(basic.text);
 
-  // Step 4: refusals (T026, T027). Plain rules on the scrubbed question: comparison,
-  // other drug, which drug, personal dosing. Only a personal-dosing summary calls the
-  // answer AI, and it never gets the question (it gets a fixed app sentence).
-  const refusal = await buildRefusalReply(scrubbed, {
-    getLabel: deps.getLabel ?? getSavedLabel,
-    answerAI: deps.answerAI,
-  });
-  if (refusal.kind === "reply") {
-    return withTruncated({ ...refusal.reply, disclaimer: DISCLAIMER }, basic.truncated);
-  }
-
-  // Step 5: section search (T040).
-  // Step 6: answer AI (T040).
-  // Step 7: answer checks (T040, T044).
-
-  return withTruncated(
+  const getLabel = deps.getLabel ?? getSavedLabel;
+  const answerAI = deps.answerAI ?? (await realAnswerAI());
+  const tryAgain = withTruncated(
     { kind: "try_again", text: TRY_AGAIN_TEXT, disclaimer: DISCLAIMER },
     basic.truncated,
   );
+
+  // Step 4: refusals (T026, T027). Plain rules on the scrubbed question: comparison,
+  // other drug, which drug, personal dosing. A personal-dosing summary calls the
+  // answer AI with the shared deadline, and never gets the question (it gets a fixed
+  // app sentence).
+  const refusal = await buildRefusalReply(scrubbed, { getLabel, answerAI, deadline });
+  if (refusal.kind === "reply") {
+    return withTruncated({ ...refusal.reply, disclaimer: DISCLAIMER }, basic.truncated);
+  }
+  if (refusal.kind === "unavailable" || !answerAI) return tryAgain;
+
+  // Steps 5–7, once per drug, at the same time when both drugs are named.
+  const drugs: Drug[] = refusal.drug === "both" ? ["emgality", "reyvow"] : [refusal.drug];
+  const labels: CurrentLabel[] = [];
+  for (const drug of drugs) {
+    try {
+      const result = await getLabel(drug);
+      if (!result.found) return tryAgain;
+      labels.push(result.label);
+    } catch {
+      return tryAgain;
+    }
+  }
+  const outcomes = await Promise.all(
+    labels.map((label) =>
+      answerForDrug({
+        question: scrubbed,
+        drug: label.drug,
+        label,
+        ai: answerAI,
+        deadline,
+        typedAs: refusal.typedAs[label.drug],
+      }),
+    ),
+  );
+  return withTruncated(combine(outcomes, labels), basic.truncated);
+}
+
+/** Step 8 (combine): urgent → refusal → try again → the answer items. */
+function combine(outcomes: DrugOutcome[], labels: CurrentLabel[]): AskReply {
+  const urgent = outcomes.filter((o) => o.kind === "urgent");
+  if (urgent.length > 0) {
+    const medical = urgent.some((o) => o.group !== "self_harm");
+    const selfHarm = urgent.some((o) => o.group !== "medical");
+    const group: UrgentGroup = medical && selfHarm ? "both" : medical ? "medical" : "self_harm";
+    const fromAI = urgent.some((o) => o.source === "ai_backstop");
+    return withDisclaimer(
+      replyForAnswerType(
+        {
+          answer: "",
+          sectionsUsed: [],
+          answerType: "urgent",
+          urgentGroup: group,
+          ...(fromAI ? {} : { urgentSource: "ai_safety_refusal" as const }),
+        },
+        labels[0]!.drug,
+        labels[0]!.labelDate,
+      ),
+    );
+  }
+  if (outcomes.some((o) => o.kind === "refusal")) {
+    return withDisclaimer(
+      replyForAnswerType(
+        { answer: "", sectionsUsed: [], answerType: "refusal" },
+        labels[0]!.drug,
+        labels[0]!.labelDate,
+      ),
+    );
+  }
+  if (outcomes.some((o) => o.kind === "try_again")) {
+    return { kind: "try_again", text: TRY_AGAIN_TEXT, disclaimer: DISCLAIMER };
+  }
+  const items = outcomes.flatMap((o) => (o.kind === "item" ? [o.item] : []));
+  // One drug, not covered: the contract's own not_covered reply.
+  if (items.length === 1 && items[0]!.type === "not_covered") {
+    return withDisclaimer(
+      replyForAnswerType(
+        { answer: "", sectionsUsed: [], answerType: "not_covered" },
+        items[0]!.drug,
+        items[0]!.label_date,
+      ),
+    );
+  }
+  return { kind: "answer", answers: items, disclaimer: DISCLAIMER };
+}
+
+/** Adds the disclaimer to a reply made by answer-type.ts (never null for these types). */
+function withDisclaimer(fields: AnswerTypeReplyFields | null): AskReply {
+  if (!fields) throw new Error("No reply for this answer type.");
+  return { ...fields, disclaimer: DISCLAIMER };
 }

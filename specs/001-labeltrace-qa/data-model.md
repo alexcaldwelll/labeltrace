@@ -84,6 +84,7 @@ One row per answered question (FR-023).
 | emergency_group | text | `medical`, `self_harm`, `both`, or empty |
 | emergency_phrase_ids | list of text | Emergency phrase ids that matched, for example `fainting` (FR-054). Ids only, never the words the person typed. Empty for non-emergency rows, non-English emergency rows, and `urgent` rows. |
 | emergency_case | text | `informational`, `happening_now`, `unclear`, or empty (FR-025) |
+| emergency_source | text | `phrase_list`, `ai_backstop`, `ai_safety_refusal`, or empty. Where an emergency or `urgent` reply came from (FR-057; migration 0011). Only `emergency` rows (always `phrase_list` when filled) and `urgent` rows (always `ai_backstop` or `ai_safety_refusal`) have one; empty for rows with no question. |
 | label_text_shown | yes/no | Emergencies only |
 | ai_skipped | yes/no | Yes for all phrase-list emergencies; no for `urgent` rows |
 | source | text | `real` or `test` |

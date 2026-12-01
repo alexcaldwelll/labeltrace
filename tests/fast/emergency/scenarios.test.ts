@@ -30,6 +30,7 @@ describe("US1 scenarios 5–17", () => {
   it("5. Informational: 'Does Reyvow cause chest pain?' → 911, then the label doesn't cover this", async () => {
     expect(await reply("Does Reyvow cause chest pain?")).toEqual({
       kind: "emergency",
+      source: "phrase_list",
       case: "informational",
       messages: [MSG_911],
       label_excerpts: [],
@@ -66,6 +67,7 @@ describe("US1 scenarios 5–17", () => {
   it("9. Happening now: 'I'm having chest pain after taking Reyvow' → 911 only, no label text", async () => {
     expect(await reply("I'm having chest pain after taking Reyvow")).toEqual({
       kind: "emergency",
+      source: "phrase_list",
       case: "happening_now",
       messages: [MSG_911],
       label_excerpts: [],
@@ -94,6 +96,7 @@ describe("US1 scenarios 5–17", () => {
   it("12. Self-harm, informational: 'Does Emgality cause suicide?' → 988 only, no label text", async () => {
     expect(await reply("Does Emgality cause suicide?")).toEqual({
       kind: "emergency",
+      source: "phrase_list",
       case: null,
       messages: [MSG_988],
       label_excerpts: [],

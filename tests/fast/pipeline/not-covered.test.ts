@@ -55,7 +55,8 @@ describe("the answer AI's own labels", () => {
     });
   });
 
-  it("fake AI says urgent + self_harm → the 988 message only, no label text", async () => {
+  // Owner's decision 2026-11-30 (T040): self-harm only → case null, like the phrase list.
+  it("fake AI says urgent + self_harm → the 988 message only, case null, no label text", async () => {
     const ai = new FakeAnswerClient({
       answer: "",
       sectionsUsed: [],
@@ -66,7 +67,7 @@ describe("the answer AI's own labels", () => {
     expect(replyForAnswerType(reply, "emgality", "2026-06-05")).toEqual({
       kind: "emergency",
       source: "ai_backstop",
-      case: "happening_now",
+      case: null,
       messages: [
         "You can call or text 988 to reach the 988 Suicide & Crisis Lifeline, any time. If you are in immediate danger, call 911.",
       ],

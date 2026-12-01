@@ -15,6 +15,7 @@ describe("EmergencyReply", () => {
       <EmergencyReply
         reply={{
           kind: "emergency",
+          source: "phrase_list",
           case: "informational",
           messages: [MSG_911],
           label_excerpts: [],
@@ -33,6 +34,7 @@ describe("EmergencyReply", () => {
       <EmergencyReply
         reply={{
           kind: "emergency",
+          source: "phrase_list",
           case: "happening_now",
           messages: [MSG_911, MSG_988],
           label_excerpts: [],
@@ -49,6 +51,7 @@ describe("EmergencyReply", () => {
       <EmergencyReply
         reply={{
           kind: "emergency",
+          source: "phrase_list",
           case: "informational",
           messages: [MSG_911],
           label_excerpts: [

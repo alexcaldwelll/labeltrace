@@ -106,6 +106,17 @@ describe("US5 scenario 1", () => {
     for (const detail of DETAILS) expect(hasDetail(sentToAI, detail), detail).toBe(false);
     expect(everythingLogged()).not.toContain(SCENARIO_1);
   });
+
+  // T040 (owner's decision 1A, 2026-11-27): the answer AI's own input.
+  it("the answer AI's input holds [NAME], [EMAIL], [PHONE] and none of the raw details", async () => {
+    const ai = new FakeAnswerClient();
+    await ask(SCENARIO_1, { getLabel, answerAI: ai });
+    const answerCalls = ai.calls.filter((call) => call.promptVersion === "answer-v1");
+    expect(answerCalls).toHaveLength(1);
+    const input = JSON.stringify(answerCalls[0]);
+    for (const mask of ["[NAME]", "[EMAIL]", "[PHONE]"]) expect(input).toContain(mask);
+    for (const detail of DETAILS) expect(hasDetail(input, detail), detail).toBe(false);
+  });
 });
 
 describe("the raw text never reaches the console or the server logger", () => {
