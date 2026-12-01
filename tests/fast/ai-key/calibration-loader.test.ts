@@ -57,12 +57,12 @@ describe("parseCalibrationEntries", () => {
 });
 
 describe("the real calibration file", () => {
-  // T096 (owner-approved 2026-11-29): 7 good and 6 bad since grader-v2.
-  it("has exactly 7 good and 6 bad entries", () => {
+  // grader-v3 (owner-approved 2026-12-01): 9 good and 8 bad (7 and 6 since grader-v2).
+  it("has exactly 9 good and 8 bad entries", () => {
     const raw = JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")) as {
       expected_grade: string;
     }[];
-    expect(raw.filter((e) => e.expected_grade === "pass")).toHaveLength(7);
-    expect(raw.filter((e) => e.expected_grade === "fail")).toHaveLength(6);
+    expect(raw.filter((e) => e.expected_grade === "pass")).toHaveLength(9);
+    expect(raw.filter((e) => e.expected_grade === "fail")).toHaveLength(8);
   });
 });

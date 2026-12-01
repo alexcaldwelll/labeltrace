@@ -164,6 +164,9 @@ export async function recordAiTestRun(input: RecorderInput): Promise<RecordedRun
         question,
         sections: answer.sections,
         answer: answer.answer,
+        // grader-v3: the label dates and this reply's own app sentences.
+        ...(answer.labelFacts ? { labelFacts: answer.labelFacts } : {}),
+        ...(answer.appText ? { appText: answer.appText } : {}),
       });
       await input.store.addGrade({
         runId: id,

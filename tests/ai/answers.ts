@@ -31,6 +31,10 @@ export type TestAnswer = {
   answer: string;
   /** The label sections behind the reply (may be empty, for example a refusal). */
   sections: LabelSection[];
+  /** grader-v3: each label's drug name and written-out label date, for the grader. */
+  labelFacts?: { drug: string; labelDate: string }[];
+  /** grader-v3: this reply's own app sentences, exactly as the page shows them. */
+  appText?: string[];
   /** T042: what the run report needs from this reply (src/lib/ci/run-report.ts). */
   report?: ReplyRecord;
   /**

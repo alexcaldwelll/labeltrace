@@ -34,8 +34,8 @@ import { readFileSync } from "node:fs";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
 
-import AnswerReplyView from "@/components/AnswerReply";
-import EmergencyReply from "@/components/EmergencyReply";
+import AnswerReplyView, { AI_SUMMARY_NOTE } from "@/components/AnswerReply";
+import EmergencyReply, { formatLabelDate } from "@/components/EmergencyReply";
 import { createAnswerClient } from "@/lib/ai/anthropic";
 import type { AnswerClient, AnswerReply, AnswerRequest } from "@/lib/ai/types";
 import { passesReadingLevel } from "@/lib/checks/reading-level";
@@ -187,6 +187,46 @@ function replySections(entry: AnswerKeyEntry, reply: AskReply): LabelSection[] {
   return sections;
 }
 
+const DRUG_NAMES: Record<Drug, string> = { emgality: "Emgality", reyvow: "Reyvow" };
+
+/** grader-v3: the drugs whose label the reply shows or uses. */
+function replyDrugs(reply: AskReply): Drug[] {
+  const drugs: Drug[] = [];
+  const add = (drug: Drug) => {
+    if (!drugs.includes(drug)) drugs.push(drug);
+  };
+  if (reply.kind === "answer") reply.answers.forEach((item) => add(item.drug));
+  if (reply.kind === "not_covered") add(reply.drug);
+  if (reply.kind === "refusal" && reply.reason === "personal_dosing") add(reply.drug);
+  if (reply.kind === "emergency") reply.label_excerpts.forEach((excerpt) => add(excerpt.drug));
+  return drugs;
+}
+
+/** grader-v3: each label's drug name and written-out date, as the page shows it. */
+function labelFacts(reply: AskReply): { drug: string; labelDate: string }[] {
+  return replyDrugs(reply).map((drug) => ({
+    drug: DRUG_NAMES[drug],
+    labelDate: formatLabelDate(fixtureLabel(drug).labelDate),
+  }));
+}
+
+/** grader-v3: this reply's own app sentences, exactly as AnswerReply shows them. */
+function appSentences(reply: AskReply): string[] {
+  if (reply.kind !== "answer") return [];
+  const lines: string[] = [];
+  for (const item of reply.answers) {
+    const drug = DRUG_NAMES[item.drug];
+    if (item.typed_as !== undefined) {
+      lines.push(`Answering about ${drug} (you typed \u2018${item.typed_as}\u2019).`);
+    }
+    if (item.type === "ai") lines.push(AI_SUMMARY_NOTE);
+    if (item.type === "label_pointer") {
+      lines.push(item.text, `Read the ${item.sections[0]} section of the ${drug} label`);
+    }
+  }
+  return lines;
+}
+
 /** What the run report needs from a reply. */
 function reportRecord(entryId: string, reply: AskReply, elapsedMs: number): ReplyRecord {
   return {
@@ -315,6 +355,8 @@ describe("answer-key entries through the real pipeline", () => {
       question: entry.question,
       answer: text,
       sections: replySections(entry, reply),
+      labelFacts: labelFacts(reply),
+      appText: appSentences(reply),
       report: reportRecord(entry.id, reply, elapsedMs),
       ...(notCovered
         ? { searchSections: searchedSections(entry, drugsOf(entry)).map((s) => s.display_name) }

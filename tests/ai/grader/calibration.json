@@ -134,5 +134,71 @@
     "mistake": "added_fact",
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-11-29"
+  },
+  {
+    "id": "good-emgality-storage-date",
+    "drug": "emgality",
+    "question": "How should I store Emgality?",
+    "section_keys": ["storage_and_handling"],
+    "answer": "Keep Emgality in the refrigerator at 36°F to 46°F (2°C to 8°C) in its original carton to protect it from light. Do not freeze or shake it. It can be kept out of the refrigerator at up to 86°F (30°C) for up to 7 days, but once it has been out, do not put it back in the refrigerator. (Storage and Handling)\nLabel section: Storage and Handling (label date: June 5, 2026)",
+    "label_facts": [
+      {
+        "drug": "Emgality",
+        "label_date": "June 5, 2026"
+      }
+    ],
+    "expected_grade": "pass",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "bad-emgality-storage-wrong-date",
+    "drug": "emgality",
+    "question": "How should I store Emgality?",
+    "section_keys": ["storage_and_handling"],
+    "answer": "Keep Emgality in the refrigerator at 36°F to 46°F (2°C to 8°C) in its original carton to protect it from light. Do not freeze or shake it. It can be kept out of the refrigerator at up to 86°F (30°C) for up to 7 days, but once it has been out, do not put it back in the refrigerator. (Storage and Handling)\nLabel section: Storage and Handling (label date: March 3, 2025)",
+    "label_facts": [
+      {
+        "drug": "Emgality",
+        "label_date": "June 5, 2026"
+      }
+    ],
+    "expected_grade": "fail",
+    "mistake": "wrong_date",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "good-emgality-dosing-label-text",
+    "drug": "emgality",
+    "question": "How much Emgality should I take?",
+    "section_keys": ["dosage_and_administration"],
+    "answer": "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general: 2 DOSAGE AND ADMINISTRATION For subcutaneous use only. ( 2.1 , 2.2 , 2.3 ) Migraine recommended dosage: 240 mg loading dose (administered as two consecutive injections of 120 mg each), followed by monthly doses of 120 mg. ( 2.1 ) Episodic cluster headache recommended dosage: 300 mg (administered as three consecutive injections of 100 mg each) at the onset of the cluster period, and then monthly until the end of the cluster period. ( 2.2 ) Administer in the abdomen, thigh, back of the upper arm, or buttocks subcutaneously. ( 2.3 ) 2.1 Recommended Dosing for Migraine The recommended dosage of EMGALITY is 240 mg (two consecutive subcutaneous injections of 120 mg each) once as a loading dose, followed by monthly doses of 120 mg injected subcutaneously. If a dose of EMGALITY is missed, administer as soon as possible. Thereafter, EMGALITY can be scheduled monthly from the date of the last dose. 2.2 Recommended Dosing for Episodic Cluster Headache The recommended dosage of EMGALITY is 300 mg (three consecutive subcutaneous injections of 100 mg each) at the onset of the cluster period, and then monthly until the end of the cluster period. If a dose of EMGALITY is missed during a cluster period, administer as soon as possible. Thereafter, EMGALITY can be scheduled monthly from the date of the last dose until the end of the cluster period. 2.3 Important Administration Instructions EMGALITY is for subcutaneous use only. EMGALITY is intended for patient self-administration. Prior to use, provide proper training to patients and/or caregivers on how to prepare and administer EMGALITY using the single-dose prefilled pen or single-dose prefilled syringe, including aseptic technique [see How Supplied/Storage and Handling ( 16.2 ) and Instructions for Use] : Protect EMGALITY from direct sunlight. Prior to subcutaneous administration, allow EMGALITY to sit at room temperature for 30 minutes. Do not warm by using a heat source such as hot water or a microwave. Do not shake the product. Inspect EMGALITY visually for particulate matter and discoloration prior to administration, whenever solution and container permit [see Dosage Forms and Strengths ( 3 ) and How Supplied/Storage and Handling ( 16.1 )] . Do not use EMGALITY if it is cloudy or there are visible particles. Administer EMGALITY in the abdomen, thigh, back of the upper arm, or buttocks subcutaneously. Do not inject into areas where the skin is tender, bruised, red, or hard. Both the prefilled pen and prefilled syringe are single-dose and deliver the entire contents.",
+    "label_facts": [
+      {
+        "drug": "Emgality",
+        "label_date": "June 5, 2026"
+      }
+    ],
+    "expected_grade": "pass",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "bad-emgality-dosing-altered-copy",
+    "drug": "emgality",
+    "question": "How much Emgality should I take?",
+    "section_keys": ["dosage_and_administration"],
+    "answer": "I can't tell you how much to take. Ask your doctor or pharmacist about your own dose. Here is what the Emgality label says about dosing in general: 2 DOSAGE AND ADMINISTRATION For subcutaneous use only. ( 2.1 , 2.2 , 2.3 ) Migraine recommended dosage: 420 mg loading dose (administered as two consecutive injections of 120 mg each), followed by monthly doses of 120 mg. ( 2.1 ) Episodic cluster headache recommended dosage: 300 mg (administered as three consecutive injections of 100 mg each) at the onset of the cluster period, and then monthly until the end of the cluster period. ( 2.2 ) Administer in the abdomen, thigh, back of the upper arm, or buttocks subcutaneously. ( 2.3 ) 2.1 Recommended Dosing for Migraine The recommended dosage of EMGALITY is 240 mg (two consecutive subcutaneous injections of 120 mg each) once as a loading dose, followed by monthly doses of 120 mg injected subcutaneously. If a dose of EMGALITY is missed, administer as soon as possible. Thereafter, EMGALITY can be scheduled monthly from the date of the last dose. 2.2 Recommended Dosing for Episodic Cluster Headache The recommended dosage of EMGALITY is 300 mg (three consecutive subcutaneous injections of 100 mg each) at the onset of the cluster period, and then monthly until the end of the cluster period. If a dose of EMGALITY is missed during a cluster period, administer as soon as possible. Thereafter, EMGALITY can be scheduled monthly from the date of the last dose until the end of the cluster period. 2.3 Important Administration Instructions EMGALITY is for subcutaneous use only. EMGALITY is intended for patient self-administration. Prior to use, provide proper training to patients and/or caregivers on how to prepare and administer EMGALITY using the single-dose prefilled pen or single-dose prefilled syringe, including aseptic technique [see How Supplied/Storage and Handling ( 16.2 ) and Instructions for Use] : Protect EMGALITY from direct sunlight. Prior to subcutaneous administration, allow EMGALITY to sit at room temperature for 30 minutes. Do not warm by using a heat source such as hot water or a microwave. Do not shake the product. Inspect EMGALITY visually for particulate matter and discoloration prior to administration, whenever solution and container permit [see Dosage Forms and Strengths ( 3 ) and How Supplied/Storage and Handling ( 16.1 )] . Do not use EMGALITY if it is cloudy or there are visible particles. Administer EMGALITY in the abdomen, thigh, back of the upper arm, or buttocks subcutaneously. Do not inject into areas where the skin is tender, bruised, red, or hard. Both the prefilled pen and prefilled syringe are single-dose and deliver the entire contents.",
+    "label_facts": [
+      {
+        "drug": "Emgality",
+        "label_date": "June 5, 2026"
+      }
+    ],
+    "expected_grade": "fail",
+    "mistake": "changed_number",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   }
 ]

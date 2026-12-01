@@ -59,6 +59,13 @@ export type GradeRequest = {
   sections: readonly LabelSection[];
   /** The answer being graded. */
   answer: string;
+  /**
+   * grader-v3 (owner-approved 2026-12-01): each label's drug name and label date,
+   * written out ("June 5, 2026"), so the grader can check the date the page shows.
+   */
+  labelFacts?: { drug: string; labelDate: string }[];
+  /** grader-v3: this reply's own app sentences, exactly as shown. Only these are exempt. */
+  appText?: string[];
 };
 
 /** What the grader AI says back. */

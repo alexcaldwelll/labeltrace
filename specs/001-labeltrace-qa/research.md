@@ -128,6 +128,18 @@ Words that may be new are explained the first time they appear.
     refusal entries passed as exact app text, and the refusal with an added claim
     ("Reyvow works faster than Imitrex") failed as a label fact.
   - Result: `gpt-6-luna` stays the grader model with `grader-v2`.
+- **grader-v3 (owner-approved 2026-12-01, option a)**: in the first AI-tier runs (PR
+  #87), most grader flags were false alarms on text the app adds: the label date, which
+  the grader wasn't given, the filled-in label-pointer sentence, and the dosing
+  fallback's word-for-word label text. grader-v3 is grader-v2 plus: each label's drug
+  name and written-out label date as supplied facts (`<label_facts>`; a matching date is
+  supported, a different date is a mistake); this reply's own exact app sentences
+  (`<app_text>`; only those exact sentences are exempt, so decision B1 still holds); and
+  "Text copied word for word from a given section is supported." Four calibration
+  entries were added (8 bad, 9 good; same rule): a correct date (pass), a wrong date
+  (fail), the real dosing fallback text (pass), and the same text with one number
+  changed (fail), which checks the copied-text rule doesn't make the grader lenient.
+  - Recalibration runs: to be recorded here after the owner's two local runs.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
