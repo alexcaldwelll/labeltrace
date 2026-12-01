@@ -165,6 +165,26 @@ Words that may be new are explained the first time they appear.
     the entry in run 2**, and that is why it was made; the reason is on the record here.
     The rest of the answer (240 mg loading dose as two 120 mg injections, then 120 mg
     monthly) is unchanged and was re-checked against the label by the owner.
+  - **Recalibration with grader-v3 after the app-text fix (run by the owner on
+    2026-12-01, U.S. Central)**: same model, 17 entries (8 bad, 9 good), same rule.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **8 of 9**. The missed
+      good entry was `good-emgality-dosing-label-text`, with the reason: "The reply names
+      How Supplied/Storage and Handling, Instructions for Use, and Dosage Forms and
+      Strengths, which were not among the sections provided." Those names are
+      cross-references printed inside the copied label text, not sections the reply
+      named: the same false flag the owner disagreed with on the real dosing fallback.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
+    - Both runs met the rule.
+- **grader-v4 (owner-approved 2026-12-01)**: grader-v3 plus one rule: "Cross-references
+  printed inside copied label text (for example "[see How Supplied/Storage and Handling
+  (16.2)]" or "( 2.1 )") are part of the label text, not sections the reply names. Judge
+  only the section names in the app's own source line (for example "Label section:
+  Dosage and Administration") and any section the reply names in its own words." A new
+  version, so the grader-v3 runs above stay recorded against grader-v3's exact text;
+  grader-v3 is kept as the record. No new calibration entries:
+  `good-emgality-dosing-label-text` already has these cross-references, and
+  `bad-reyvow-controlled-wrong-section` still checks that a really wrong section fails.
+  - Recalibration runs with grader-v4: to be recorded here after the owner's two runs.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.

@@ -11,6 +11,12 @@ import {
   buildGraderInput,
 } from "@/lib/prompts/grader-v2";
 import {
+  CROSS_REFERENCE_RULE,
+  GRADER_INSTRUCTIONS as GRADER_V4_INSTRUCTIONS,
+  GRADER_PROMPT_VERSION as GRADER_V4_VERSION,
+  buildGraderInput as buildGraderV4Input,
+} from "@/lib/prompts/grader-v4";
+import {
   GRADER_INSTRUCTIONS as GRADER_V3_INSTRUCTIONS,
   GRADER_PROMPT_VERSION as GRADER_V3_VERSION,
   buildGraderInput as buildGraderV3Input,
@@ -134,9 +140,9 @@ describe("grader client: the request", () => {
     ]);
     expect(body.reasoning).toEqual({ effort: "low" });
     expect(body.model).toBe("test-grader-model");
-    // The client uses grader-v3 (owner-approved 2026-12-01).
-    expect(body.instructions).toBe(GRADER_V3_INSTRUCTIONS);
-    expect(body.input).toBe(buildGraderV3Input(request));
+    // The client uses grader-v4 (owner-approved 2026-12-01).
+    expect(body.instructions).toBe(GRADER_V4_INSTRUCTIONS);
+    expect(body.input).toBe(buildGraderV4Input(request));
 
     const sent = JSON.stringify(body);
     expect(sent).toContain("[NAME]");
@@ -295,5 +301,19 @@ describe("grader instructions (grader-v3)", () => {
       "Text copied word for word from a given section is supported.",
     );
     expect(GRADER_V3_INSTRUCTIONS).toContain("The sentences in <app_text> are app text too.");
+  });
+});
+
+// grader-v4 (owner-approved 2026-12-01).
+describe("grader instructions (grader-v4)", () => {
+  it("exports its version id", () => {
+    expect(GRADER_V4_VERSION).toBe("grader-v4");
+  });
+
+  it("the instructions contain the cross-reference rule word for word", () => {
+    expect(GRADER_V4_INSTRUCTIONS).toContain(
+      'Cross-references printed inside copied label text (for example "[see How Supplied/Storage and Handling (16.2)]" or "( 2.1 )") are part of the label text, not sections the reply names. Judge only the section names in the app\'s own source line (for example "Label section: Dosage and Administration") and any section the reply names in its own words.',
+    );
+    expect(GRADER_V4_INSTRUCTIONS).toContain(CROSS_REFERENCE_RULE);
   });
 });
