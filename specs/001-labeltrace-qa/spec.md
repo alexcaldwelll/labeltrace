@@ -354,6 +354,7 @@ An AI from a different company than the one that writes answers checks whether a
 - **FR-018**: Every section an answer names MUST really exist in the stored label for that drug.
 - **FR-019**: If a question doesn't say which drug, the app MUST ask which one before answering.
 - **FR-056**: In a normal (non-emergency) question, a misspelled Emgality or Reyvow name (brand or generic) MUST be matched to that drug using the same typo rules as FR-009, and the reply MUST say so, for example: "Answering about Reyvow (you typed 'Reyvo')." This does not apply to emergency questions, where only exact drug names count (FR-047, PC-1).
+- **FR-057**: **AI backstop for emergencies** (owner-approved 2026-11-30). The emergency phrase list (FR-004) stays the main check. If a question gets past it and reaches the answer AI, and the AI marks it `urgent` (it describes serious symptoms happening now, or thoughts of self-harm), the app MUST show only the fixed emergency messages, never the AI's text, using the same messages as the phrase list for the same group (contracts/emergency-rules.md section 5): medical → "Call 911 or see a doctor now."; self-harm → the 988 message only; both → 911, then 988. `urgent` wins over every other answer type, over a retry, and over the other drug's answer when both drugs are asked about. It is logged with `answer_type = urgent` (contracts/emergency-rules.md section 9).
 
 **Privacy (US-05)**
 
@@ -369,7 +370,7 @@ An AI from a different company than the one that writes answers checks whether a
   - **Rule-based replies** (comparison, other drug, ask which drug): model name, prompt version, label sections, and label date are empty, because no AI and no label were used.
   - **Blank and non-English questions**: follow FR-055.
 - **FR-025**: Emergency entries MUST record that the emergency message was shown, that the AI was skipped, the emergency case (informational, happening now, or unclear), and whether label text was shown (with its sections and label date if so). For English questions, the entry's answer MUST hold the emergency messages that were shown and any label sentences shown below them. (Non-English emergency entries follow FR-055.)
-- **FR-054**: Every emergency entry MUST record the IDs of the emergency phrases that matched (for example `fainting`), so the owner can see how often false alarms happen (PC-6). The only exception is in FR-055.
+- **FR-054**: Every emergency entry MUST record the IDs of the emergency phrases that matched (for example `fainting`), so the owner can see how often false alarms happen (PC-6). The only exceptions are in FR-055, and `urgent` entries (FR-057), which have no matched phrase.
 - **FR-055**: Entries for blank questions and non-English questions MUST hold only the reply type and the time, plus the row's ID number. This includes a non-English question that has an emergency phrase: the emergency message still shows first, but no question text, phrase IDs, or other details are logged (constitution V, PC-8). The language check MUST run before the entry is saved on every path, including the emergency path. A question under 30 characters counts as English only if every word is an English word (from the published word list in research R19), a drug name, or a number. For example, "chest pain?" is English, but "¿Reyvow causa náuseas?" is not.
 
 **Fresh data (US-10)**

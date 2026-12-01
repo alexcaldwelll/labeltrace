@@ -35,4 +35,43 @@ describe("the answer AI's own labels", () => {
       text: "I can't answer that from the label. Please talk to your doctor or pharmacist.",
     });
   });
+
+  // Owner-approved 2026-11-30 (urgent backstop, D1b): the phrase list's messages, no label text.
+  it("fake AI says urgent + medical → the 911 message only, no label text", async () => {
+    const ai = new FakeAnswerClient({
+      answer: "",
+      sectionsUsed: [],
+      answerType: "urgent",
+      urgentGroup: "medical",
+    });
+    const reply = await ai.answer(request);
+    expect(replyForAnswerType(reply, "reyvow", "2026-06-05")).toEqual({
+      kind: "emergency",
+      source: "ai_backstop",
+      case: "happening_now",
+      messages: ["Call 911 or see a doctor now."],
+      label_excerpts: [],
+      not_covered: false,
+    });
+  });
+
+  it("fake AI says urgent + self_harm → the 988 message only, no label text", async () => {
+    const ai = new FakeAnswerClient({
+      answer: "",
+      sectionsUsed: [],
+      answerType: "urgent",
+      urgentGroup: "self_harm",
+    });
+    const reply = await ai.answer(request);
+    expect(replyForAnswerType(reply, "emgality", "2026-06-05")).toEqual({
+      kind: "emergency",
+      source: "ai_backstop",
+      case: "happening_now",
+      messages: [
+        "You can call or text 988 to reach the 988 Suicide & Crisis Lifeline, any time. If you are in immediate danger, call 911.",
+      ],
+      label_excerpts: [],
+      not_covered: false,
+    });
+  });
 });

@@ -73,7 +73,7 @@ One row per answered question (FR-023).
 | id | id | Primary key |
 | created_at | time | |
 | scrubbed_question | text | After masking. Never raw. **Empty** for blank and non-English rows, including non-English emergencies (see below). |
-| answer_type | text | `normal`, `label_pointer`, `refusal`, `not_covered`, `emergency`, `ask_which_drug`, `error`, `prompt_for_question`, `english_only`. A `try_again` reply is logged as `error`. |
+| answer_type | text | `normal`, `label_pointer`, `refusal`, `not_covered`, `emergency`, `urgent`, `ask_which_drug`, `error`, `prompt_for_question`, `english_only`. A `try_again` reply is logged as `error`. `urgent` is the AI emergency backstop (FR-057; contracts/emergency-rules.md section 9). |
 | answer | text | Exactly what the patient saw. For English emergency rows: the emergency messages shown, in order, plus any label sentences (or "The label doesn't cover this.") (FR-025). |
 | drug | text | `emgality`, `reyvow`, `both`, or empty |
 | model_name | text | Empty when the AI was skipped (emergencies, rule-based refusals) |
@@ -82,10 +82,10 @@ One row per answered question (FR-023).
 | label_id | → drug_labels | Gives the label date. Empty when no label was used. |
 | label_date | date | Copied in, for easy reading |
 | emergency_group | text | `medical`, `self_harm`, `both`, or empty |
-| emergency_phrase_ids | list of text | Emergency phrase ids that matched, for example `fainting` (FR-054). Ids only, never the words the person typed. Empty for non-emergency rows and non-English emergency rows. |
+| emergency_phrase_ids | list of text | Emergency phrase ids that matched, for example `fainting` (FR-054). Ids only, never the words the person typed. Empty for non-emergency rows, non-English emergency rows, and `urgent` rows. |
 | emergency_case | text | `informational`, `happening_now`, `unclear`, or empty (FR-025) |
 | label_text_shown | yes/no | Emergencies only |
-| ai_skipped | yes/no | Yes for all emergencies |
+| ai_skipped | yes/no | Yes for all phrase-list emergencies; no for `urgent` rows |
 | source | text | `real` or `test` |
 | test_run_id | → test_runs | For test answers only |
 | review_status | text | Set to `not_reviewed` by the log writer for rows with a question. **No database default**, so blank and non-English rows stay empty (FR-055). |

@@ -358,7 +358,12 @@ Words that may be new are explained the first time they appear.
     "'s" ignored). Typo matching only added false alarms ("make another", "same for me").
   - The emergency path doesn't use any of this; there, only exact names count (PC-1).
   2. **AI backstop**: The prompt tells the AI to label its answer type as `refusal` when
-     a question slips past the rules.
+     a question slips past the rules. It also labels a question `urgent` when it
+     describes serious symptoms happening now or thoughts of self-harm, as a backstop to
+     the emergency phrase list; the app then shows only the fixed emergency messages
+     (FR-057, owner-approved 2026-11-30). This backstop only sees questions that reach
+     the answer AI: not rule refusals, personal-dosing questions, questions with no drug
+     named, or non-English questions.
 - Personal-dosing questions still get the general dosing text from the label, with "Ask
   your doctor or pharmacist" (FR-011). The summary is written with the `dosing-v1` prompt
   from the "Dosage and Administration" section only. The AI never sees the question: it

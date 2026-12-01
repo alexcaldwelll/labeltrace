@@ -29,7 +29,7 @@ binding: code and tests must match them.
 
 | `kind` | When | Extra fields |
 |---|---|---|
-| `emergency` | Emergency phrase found | `messages` (in order: 911 first, then 988), `case`, `label_excerpts` (informational medical only, else empty), `not_covered` (yes/no) |
+| `emergency` | Emergency phrase found, or the answer AI marked the question `urgent` (FR-057) | `source` (`phrase_list` or `ai_backstop`), `messages` (in order: 911 first, then 988), `case`, `label_excerpts` (informational medical only, else empty), `not_covered` (yes/no). An `ai_backstop` reply always has `case: "happening_now"`, `label_excerpts: []`, and `not_covered: false` (contracts/emergency-rules.md section 9). |
 | `answer` | Normal answer | `answers`: list of `{ drug, type, text, sections[], label_date, link?, typed_as? }`. One item per drug. Two items when both drugs are asked about without a comparison (made at the same time). `type` is `ai` (AI-written, passed every check) or `label_pointer` (FR-052, see below). `link` is only on `label_pointer` items. `typed_as` is only there when the drug name was misspelled and matched by the typo rules (FR-056): it holds the word as typed, and the page shows "Answering about Reyvow (you typed 'Reyvo')." |
 | `refusal` | Dosing, comparison, other drug, or the answer AI refused | `reason` (`personal_dosing`, `comparison`, `other_drug`, `backstop`), `text`, plus for dosing: `drug`, `sections[]`, `label_date`, `dosing_source` (`ai_summary` when the AI's summary is shown, `label_text` for the word-for-word fallback, T028), `prompt_version` (`dosing-v1`, for the log; only when `dosing_source` is `ai_summary`), and `typed_as?` (only when the drug name was misspelled, as in `answer` items; owner's decision 5A, 2026-11-26). `backstop` (T029, owner-approved 2026-11-26) is used when the answer AI marks its answer `refusal`: `text: "I can't answer that from the label. Please talk to your doctor or pharmacist."` |
 | `not_covered` | Label doesn't answer | `text: "The label doesn't cover this."`, `drug`, `label_date` |
@@ -83,7 +83,7 @@ pointer links land on the right part. Has the "AI, not a doctor" banner like eve
 
 **Guarantees** (each one is checked by fast tests):
 
-- `emergency` replies never call any AI (FR-008).
+- `phrase_list` emergency replies never call any AI (FR-008).
 - `label_excerpts` is empty whenever the self-harm group matched (FR-049, FR-051).
 - Every `answer` item has at least 1 section that exists in the saved label, plus a
   `label_date` (FR-017, FR-018).
