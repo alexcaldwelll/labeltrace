@@ -249,6 +249,18 @@ Words that may be new are explained the first time they appear.
     also on the common first-name list (R22), it is masked anyway. This keeps the privacy
     cost small: only an unusual name one or two letters off a drug name could stay
     visible.
+  - **Name-and-brand words (T091 option (c+), owner-approved 2026-12-01)**: the
+    safeguard now also covers **exact** drug names on the common first-name list: the 25
+    words on both lists (for example Yasmin, Skyla, Camila, Hailey, Allegra, Senna) are
+    masked like names, so names never reach logs or the AI. So the refusal rules can
+    still see them, the pipeline checks the question for them **before scrubbing**, in
+    memory, with exact whole words only (no typo allowance), and passes only what it
+    found to the refusal decision. A word the scrubber's intro or sign-off rule finds as
+    someone's name ("I'm Kyra.", "my name is Yasmin", "Thanks, Theo") isn't counted.
+    What was found is never stored, logged, or returned; a refusal records only its
+    category. Cost (accepted, safe first): "My daughter Hailey takes Emgality…" is
+    refused as other drug. This changes the pipeline privacy rule ("from step 3 on,
+    every step gets only the scrubbed text"): step 4 also gets this one result.
 - **Alternatives**: Sending text to an AI to find names. Rejected: the raw text would
   reach an AI before being scrubbed.
 
@@ -359,6 +371,9 @@ Words that may be new are explained the first time they appear.
   - **Trigger words other than drug names must be exact** (capitals, punctuation, and
     "'s" ignored). Typo matching only added false alarms ("make another", "same for me").
   - The emergency path doesn't use any of this; there, only exact names count (PC-1).
+  - **T091 (owner-approved 2026-12-01)**: other drugs come from the full FDA list (R20).
+    Words on both the drug list and the first-name list are matched **exactly** (no typo
+    allowance), from the question before scrubbing (R10).
   2. **AI backstop**: The prompt tells the AI to label its answer type as `refusal` when
      a question slips past the rules. It also labels a question `urgent` when it
      describes serious symptoms happening now or thoughts of self-harm, as a backstop to
@@ -608,6 +623,16 @@ Words that may be new are explained the first time they appear.
 
 ## R20. Other-drug name list
 
+- **T091 (owner-approved 2026-12-01): the full FDA list.** The build also reads every
+  FDA-approved product in **Drugs@FDA**, from openFDA's bulk file (address and export
+  date from `api.fda.gov/download.json`; unzipped with the system `unzip` tool; the
+  regular API pages only 25,000 of its ~29,500 records), with the same word rules. Run
+  2026-12-01 (export dated 2026-12-01, 29,491 records): **7,546 names**. Of 449 English
+  words it added, 124 had already been left off (2026-11-26); of the 325 new ones the
+  owner kept 47 (for example cipro, fentanyl, oxycontin, nitro, bayer) and left off 278
+  (for example emergency, plan, hives, kidney). "patches" was printed for review. The 25
+  words also on the common first-name list (R22) are refused through the raw check (R10).
+  So brands like Qelbree and Auvelity are refused by the rules, not left to the AI.
 - **Source**: the openFDA drug label endpoint, built by `scripts/build-drug-names.ts`
   (`npm run drugs:build`) and saved to `src/lib/refusals/other-drugs.json`. Never written
   from memory. The 4 queries (run 2026-11-26):
@@ -683,7 +708,10 @@ Words that may be new are explained the first time they appear.
 ## R22. Common first-name list (scrubber safeguard)
 
 - **Decision**: The scrubber leaves near-miss typos of drug names visible (spec PC-9), but
-  always masks a word that is also a common first name. The list of common first names
+  always masks a word that is also a common first name. Since T091 (2026-12-01) this
+  covers exact drug names too, and the list also defines the 25 **name-and-brand words**
+  (words on both this list and the other-drug list), which the refusal step finds before
+  scrubbing (R10). The list of common first names
   comes from public government data, **not from memory**:
   - **Source**: the U.S. Social Security Administration's national baby-name data (every
     first name given to at least 5 babies in a year, by year, from 1880 on), downloaded as

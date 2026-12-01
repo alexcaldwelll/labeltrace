@@ -176,3 +176,51 @@ describe("scrub()", () => {
     expect(spies.scrub).not.toHaveBeenCalled();
   });
 });
+
+// T091 option (c+) (owner-approved 2026-12-01): name-and-brand words (on both the drug
+// list and the first-name list) are refused as other drugs, found in the question before
+// scrubbing; the scrubber masks them; only the scrubber's intro and sign-off names are
+// exempt.
+describe("name-and-brand words through the pipeline", () => {
+  it.each([
+    "Can I take Yasmin with Reyvow?",
+    "Is Skyla safe with Emgality?",
+    "My daughter Hailey takes Emgality, is that ok?",
+    "I'm on Yasmin, can I take Reyvow?",
+    "I take Yasmin. Is Emgality ok?",
+  ])("%j → refused as other drug, and the AI is never called", async (question) => {
+    const ai = new FakeAnswerClient();
+    const reply = await ask(question, { getLabel, answerAI: ai });
+    expect(reply).toMatchObject({ kind: "refusal", reason: "other_drug" });
+    expect(ai.calls).toHaveLength(0);
+  });
+
+  it('"Is Camila better than Reyvow?" → comparison', async () => {
+    const reply = await ask("Is Camila better than Reyvow?", { getLabel });
+    expect(reply).toMatchObject({ kind: "refusal", reason: "comparison" });
+  });
+
+  it.each(["I'm Kyra. How should I store Reyvow?", "Does Emgality cause nausea? Thanks, Theo"])(
+    "%j → not refused (an intro or sign-off name), and the name is masked",
+    async (question) => {
+      const ai = new FakeAnswerClient();
+      const reply = await ask(question, { getLabel, answerAI: ai });
+      expect(reply.kind).not.toBe("refusal");
+      expect(ai.calls.length).toBeGreaterThan(0);
+      for (const call of ai.calls) expect(call.question).toContain("[NAME]");
+      expect(JSON.stringify(ai.calls)).not.toMatch(/kyra|theo/i);
+    },
+  );
+
+  // Owner's privacy condition (2026-12-01): what was found is used only for the refusal
+  // decision; it is never stored, logged, or returned.
+  it('"hailey" appears in nothing logged, nothing returned, and nothing that will be stored', async () => {
+    const question = "My daughter Hailey takes Emgality, is that ok?";
+    const reply = await ask(question, { getLabel, answerAI: new FakeAnswerClient() });
+    expect(JSON.stringify(reply)).not.toMatch(/hailey/i);
+    expect(everythingLogged()).not.toMatch(/hailey/i);
+    // The scrubbed question is what the log row (T047) will store.
+    const scrubbed = spies.scrub.mock.results.map((r) => String(r.value));
+    expect(scrubbed).toEqual(["My daughter [NAME] takes Emgality, is that ok?"]);
+  });
+});

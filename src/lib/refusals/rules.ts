@@ -202,9 +202,22 @@ function distinctDrugs(mentions: readonly DrugMention[]): Set<string> {
 }
 
 /** Applies the refusal rules to a question. */
-export function applyRefusalRules(question: string): RuleResult {
+export function applyRefusalRules(
+  question: string,
+  /**
+   * T091 option (c+): name-and-brand words the pipeline found in the question before
+   * scrubbing (findNameBrandWords, minus intro and sign-off names). Each counts as another
+   * drug. Only used here, for the decision.
+   */
+  nameBrandWords: ReadonlySet<string> = new Set(),
+): RuleResult {
   const questionWords = ruleWords(question);
   const mentions = findDrugs(question);
+  for (const name of nameBrandWords) {
+    if (!mentions.some((m) => m.kind === "other" && m.name === name)) {
+      mentions.push({ kind: "other", name });
+    }
+  }
 
   if (distinctDrugs(mentions).size >= 2 && isComparisonPhrasing(questionWords)) {
     return { kind: "comparison" };

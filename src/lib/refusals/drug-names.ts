@@ -32,6 +32,7 @@ import { DRUG_NAME_TO_BRAND } from "@/lib/emergency/excerpts";
 import type { Drug } from "@/lib/labels/store";
 import englishWords from "@/lib/pipeline/english-words.json";
 import { allowedChanges, editDistance, words } from "@/lib/text/match";
+import firstNamesFile from "@/lib/scrub/common-first-names.json";
 import otherDrugs from "./other-drugs.json";
 
 /** Our 4 names → the brand whose label is used. */
@@ -111,6 +112,34 @@ export const OTHER_DRUG_NAMES: ReadonlySet<string> = new Set([
   ...otherDrugs.names,
   ...DRUG_CLASS_WORDS,
 ]);
+
+/**
+ * T091 option (c+), owner-approved 2026-12-01: words that are BOTH on the other-drug list
+ * and on the common first-name list (R22), like Yasmin, Skyla, Hailey, and Allegra.
+ * The scrubber masks them as names (they lose the drug-name protection), so the refusal
+ * rules can't see them after scrubbing. The pipeline finds them in the question before
+ * scrubbing instead (findNameBrandWords), exact whole words only, and uses what it found
+ * only for the refusal decision.
+ */
+export const NAME_BRAND_WORDS: ReadonlySet<string> = new Set(
+  firstNamesFile.names
+    .map((name) => name.toLowerCase())
+    .filter((name) => OTHER_DRUG_NAMES.has(name)),
+);
+
+/**
+ * The name-and-brand words in a question: exact whole words, capitals ignored, "'s"
+ * ignored (no typo allowance). The result is only for the refusal decision: never
+ * store, log, or return it.
+ */
+export function findNameBrandWords(question: string): Set<string> {
+  const found = new Set<string>();
+  for (const word of words(question)) {
+    const lower = word.endsWith("'s") ? word.slice(0, -2) : word;
+    if (NAME_BRAND_WORDS.has(lower)) found.add(lower);
+  }
+  return found;
+}
 
 const ENGLISH_WORDS: ReadonlySet<string> = new Set(englishWords.words);
 
