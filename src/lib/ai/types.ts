@@ -35,6 +35,12 @@ export type AnswerReply = {
    * self-harm, "both" for both.
    */
   urgentGroup?: UrgentGroup;
+  /**
+   * Set only by the real client (T039) when Claude's own safety check declined the
+   * question (stop_reason "refusal"; owner's decision 3b, 2026-11-30). The reply is then
+   * "urgent" with group "both", with source "ai_safety_refusal" so it can be counted.
+   */
+  urgentSource?: "ai_safety_refusal";
 };
 
 /** The groups an "urgent" answer can name; the same names as the emergency groups. */
