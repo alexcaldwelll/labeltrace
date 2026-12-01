@@ -184,7 +184,13 @@ Words that may be new are explained the first time they appear.
   grader-v3 is kept as the record. No new calibration entries:
   `good-emgality-dosing-label-text` already has these cross-references, and
   `bad-reyvow-controlled-wrong-section` still checks that a really wrong section fails.
-  - Recalibration runs with grader-v4: to be recorded here after the owner's two runs.
+  - **Recalibration with grader-v4 (run by the owner on 2026-12-01, U.S. Central)**:
+    same model (`gpt-6-luna`, reasoning effort `low`), 17 entries (8 bad, 9 good), same
+    rule.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
+    - `good-emgality-dosing-label-text` passed both times.
+    - Result: `gpt-6-luna` stays the grader model, with `grader-v4`.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
