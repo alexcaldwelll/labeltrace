@@ -28,8 +28,17 @@ export type AnswerReply = {
   /** The section names (display names) the answer says it used. */
   sectionsUsed: string[];
   /** "normal" for an answer, or why the AI didn't answer. */
-  answerType: "normal" | "not_covered" | "refusal";
+  answerType: "normal" | "not_covered" | "refusal" | "urgent";
+  /**
+   * Only when answerType is "urgent" (owner-approved 2026-11-30): what the question
+   * describes. "medical" for serious symptoms happening now, "self_harm" for thoughts of
+   * self-harm, "both" for both.
+   */
+  urgentGroup?: UrgentGroup;
 };
+
+/** The groups an "urgent" answer can name; the same names as the emergency groups. */
+export type UrgentGroup = "medical" | "self_harm" | "both";
 
 /** The answer AI client (the real one is T039). */
 export interface AnswerClient {

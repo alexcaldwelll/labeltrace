@@ -162,3 +162,26 @@ The emergency messages always appear at the top of the screen, before anything e
 - A non-English question with an emergency phrase shows the emergency message, and its
   log row holds only `id`, `created_at`, and `answer_type` (section 7).
 - English emergency log rows hold the right `emergency_phrase_ids`.
+
+## 9. AI backstop (`urgent`, FR-057; owner-approved 2026-11-30)
+
+The phrase list above stays the main check. This is a backstop for a question that gets
+past it and reaches the answer AI (prompt `answer-v1`).
+
+- **When**: the answer AI marks its answer `urgent`, with `urgent_group` `medical`
+  (serious symptoms happening now), `self_harm` (thoughts of self-harm), or `both`.
+  `urgent` wins over every other answer type, over a retry (any try that says `urgent`
+  makes the reply urgent), and over the other drug's answer when both drugs are asked
+  about.
+- **What shows**: an `emergency` reply with `source: "ai_backstop"`, the same messages
+  as section 5 for the same group (medical → `MSG_911`; self-harm → `MSG_988` only;
+  both → `MSG_911`, then `MSG_988`), `case: "happening_now"`, no label text, and
+  `not_covered: false`. The AI's own text is never shown.
+- **What is logged**: `answer_type = urgent`, `emergency_group`,
+  `emergency_case = happening_now`, `ai_skipped = false`, `model_name`, `prompt_version`,
+  the scrubbed question, the messages shown (in `answer`), and an empty
+  `emergency_phrase_ids` (no phrase matched; FR-054 exception).
+- **What it can't catch**: only questions that reach the answer AI. Questions refused by
+  the rules, personal-dosing questions (the AI never sees the question), questions with
+  no drug named ("Do you mean Emgality or Reyvow?"), and non-English questions never
+  reach it. It also comes after the AI call, a few seconds later than the phrase list.

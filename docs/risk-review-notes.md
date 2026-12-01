@@ -80,6 +80,10 @@ review should weigh.
   `emergency_phrase_ids`, FR-054), and how often the list is reviewed again.
 - **The 911 and 988 messages assume a US user.** 988 isn't available in most other
   countries.
+- **A question with no drug named never reaches the AI.** So an urgent question the
+  phrase list misses (for example "I can't breathe after my shot") gets "Do you mean
+  Emgality or Reyvow?" instead of an emergency reply: the AI emergency backstop
+  (`urgent`, FR-057) can't catch it. (Owner, 2026-11-30.)
 - **Label "sentences" can be run-on text — release blocker (T095).** Emergency label
   excerpts split label text at ".", "!", or "?". Bullet lists and tables in openFDA's
   plain label text have no periods, so a matched "sentence" can run across bullets,
