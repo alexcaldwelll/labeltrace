@@ -271,7 +271,9 @@ Words that may be new are explained the first time they appear.
   **synonym map** that links everyday words to label words ("shot" → "injection",
   "throw up" → "vomiting", "side effects" → "adverse reactions"). Words with typos are
   matched with the same edit-distance rule as R8. The top 3 sections (up to about 4,000
-  tokens, or roughly 3,000 words) are sent to the AI.
+  tokens, or roughly 3,000 words) are sent to the AI. The top section alone may go up to about 6,000 words,
+  and is then the only section sent (owner's decision 1c, 2026-11-30): Emgality's
+  Instructions for Use is about 4,500 words.
 - **Why**: Smaller input means a small model works well and costs less (VII). The synonym
   map and typo matching help the "same question three ways" tests (FR-043).
 - **Alternatives**: Embeddings (number-based meaning search). Rejected for now. It adds

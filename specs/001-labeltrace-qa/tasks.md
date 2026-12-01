@@ -404,7 +404,7 @@ seconds.
 **Independent Test**: Ask side-effect, how-it's-given, and storage questions. Each answer is
 120 words or fewer and grade 9 or lower, or points to the label section if it can't be.
 
-- [ ] T036 [P] [US3] Create `src/lib/labels/synonyms.ts` (everyday words → label words: "shot" → "injection", "throw up" → "vomiting", "side effects" → "adverse reactions", and more) and `src/lib/labels/retrieve.ts` (keyword scoring with synonyms and T016 typo matching; top 3 sections, up to about 4,000 tokens; research R12).
+- [X] T036 [P] [US3] Create `src/lib/labels/synonyms.ts` (everyday words → label words: "shot" → "injection", "throw up" → "vomiting", "side effects" → "adverse reactions", and more) and `src/lib/labels/retrieve.ts` (keyword scoring with synonyms and T016 typo matching; top 3 sections, up to about 4,000 tokens; research R12).
   - Tests: `tests/fast/labels/retrieve.test.ts`: "shot" finds the injection section; "throw up" finds vomiting; "side efects" (typo) finds Adverse Reactions; the medical, everyday, and typo versions of one question pick the same top section; never more than 3 sections.
   - Runs alongside: T037, T038.
 - [X] T037 [P] [US3] Create the answer prompt `src/lib/prompts/answer-v1.ts` (version id `answer-v1`; use only the given label text, never the AI's own memory (FR-002); plain language, 8th grade; 120 words or fewer; never compare drugs; never give personal advice; mark `not_covered` or `refusal` when needed) and the fixed answer shape in `src/lib/ai/answer-schema.ts` (`zod`: answer text, sections used, answer type).
@@ -425,6 +425,7 @@ seconds.
   - **One retry only if at least 3 seconds are left.**
   - If the checks fail twice, or fail once with no time to retry → **label pointer**: "I couldn't put this into plain language reliably. The answer is in the [section name] section of the label (dated [date])." with `link: /label/[drug]#[field_key]`. The section is the first one the AI cited that exists in the saved label, else the top section from the search. **Never** "The label doesn't cover this" here.
   - First AI call runs out of time or the AI is down → `kind: "try_again"`, nothing made up.
+  - **No section found** (owner's decision 2026-11-30): when the section search (T036) finds no section, still call the answer AI with no sections, so the `urgent` check runs. If it returns `normal` with no sections, treat it as `not_covered`.
   - Both drugs named without comparing → both drug answers run **at the same time** with the same deadline, one `answers` item each.
   - Personal-dosing summaries (T027) are made with the `dosing-v1` prompt, go through the same checks before the T028 number check, and use T028's fallback, not the pointer.
   - When T026 matched a misspelled drug name, the answer item carries `typed_as` (FR-056).
