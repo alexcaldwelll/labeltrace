@@ -327,7 +327,11 @@ Words that may be new are explained the first time they appear.
      4. **Personal dosing** (FR-011). Always counts: "how much … should I" and "how many
         … should I" (up to 4 words between), "I weigh", "for my age", "take another",
         "a second dose", "take two" / "take 2" (not when the next word is a time word:
-        minute, hour, day, week, month, year, or their plurals), "double my dose".
+        minute, hour, day, week, month, year, or their plurals), "double my dose",
+        and "second / another / next" + "shot / injection" (one word may come between,
+        like the drug name), only when take, get, give, do, have, or inject comes within
+        the 3 words before, and not when the question has "where" (T094, owner-approved
+        2026-11-30).
         Counts only together with a dose word (dose, doses, dosing, dosage, mg, tablet,
         pill, injection, shot, their plurals, "how much", "how many"): "my weight",
         "safe for me", "my son", "my daughter", "my child", "my kid", "my kids",

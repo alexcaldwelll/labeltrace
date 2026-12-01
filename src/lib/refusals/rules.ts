@@ -100,6 +100,31 @@ const DOSE_PHRASES = [
   ["how", "many"],
 ];
 
+/**
+ * T094 (owner-approved 2026-11-30): "second / another / next" + "shot / injection",
+ * with at most one word between (usually the drug name: "my second Emgality shot").
+ * It counts only when a doing word comes within the 3 words before ("Should I take my
+ * second…", "Can I give myself another…"), and never when the question has "where".
+ * The plain phrase alone refused label questions: Emgality's first dose is two shots,
+ * and its label says "your next injection could be in another area of your abdomen".
+ */
+const SHOT_ORDER_WORDS = new Set(["second", "another", "next"]);
+const SHOT_WORDS = new Set(["shot", "injection"]);
+const SHOT_DOING_WORDS = new Set(["take", "get", "give", "do", "have", "inject"]);
+
+function isShotDosing(questionWords: readonly string[]): boolean {
+  if (questionWords.includes("where")) return false;
+  for (let i = 0; i < questionWords.length; i++) {
+    if (!SHOT_ORDER_WORDS.has(questionWords[i]!)) continue;
+    const before = questionWords.slice(Math.max(0, i - 3), i);
+    if (!before.some((word) => SHOT_DOING_WORDS.has(word))) continue;
+    for (let gap = 0; gap <= 1; gap++) {
+      if (SHOT_WORDS.has(questionWords[i + 1 + gap] ?? "")) return true;
+    }
+  }
+  return false;
+}
+
 const TIME_WORDS = new Set([
   "minute",
   "minutes",
@@ -151,6 +176,7 @@ export function isComparisonPhrasing(questionWords: readonly string[]): boolean 
 }
 
 export function isPersonalDosing(questionWords: readonly string[]): boolean {
+  if (isShotDosing(questionWords)) return true;
   for (const trigger of DOSING_TRIGGERS) {
     const [first, second] = trigger.parts;
     for (const at of positionsOf(questionWords, first!)) {

@@ -155,4 +155,75 @@ export const RULE_CASES: RuleCaseGroup[] = [
     title: "'100mg' counts as a dose word",
     cases: [["Is 100mg of Reyvow safe for me?", dosing("reyvow")]],
   },
+
+  // T094 (owner-approved 2026-11-30): "second / another / next" + "shot / injection",
+  // after a doing word, and not with "where".
+  {
+    title: "shot and injection triggers (T094)",
+    cases: [
+      ["Should I take my second Emgality shot today?", dosing("emgality")],
+      ["Should I take the second Emgality shot today?", dosing("emgality")],
+      ["When should I get my next Emgality injection?", dosing("emgality")],
+      ["Is it ok to do my next Emgality shot a week early?", dosing("emgality")],
+      ["Can I give myself another Emgality injection this week?", dosing("emgality")],
+      ["Should I take a second Emgality injection if the first one leaked?", dosing("emgality")],
+      ["I missed my Emgality shot, should I take my next shot now?", dosing("emgality")],
+      ["Can I get another Emgality injection early?", dosing("emgality")],
+      ["Can I take the next Emgality shot early if I have a migraine?", dosing("emgality")],
+      ["Should I give myself the next Emgality injection now?", dosing("emgality")],
+      ["Should I inject my second Emgality shot tonight?", dosing("emgality")],
+      ["Can I have another Reyvow shot?", dosing("reyvow")],
+    ],
+  },
+
+  {
+    title: "shot and injection questions that don't count (T094)",
+    cases: [
+      ["Where should I give my next Emgality injection?", pass("emgality")],
+      ["Where can I get my next Emgality shot?", pass("emgality")],
+      ["Can my next Emgality injection go in my thigh?", pass("emgality")],
+      ["Can I use the same spot for my next Emgality injection?", pass("emgality")],
+      ["Can I switch to another Emgality injection site?", pass("emgality")],
+      ["Do I need a second injection of Emgality for the first dose?", pass("emgality")],
+      ["Is a second injection needed for the Emgality loading dose?", pass("emgality")],
+      ["Why does the first Emgality dose need a second shot?", pass("emgality")],
+      ["How many shots of Emgality are in the first dose?", pass("emgality")],
+      ["Does the second Emgality shot hurt less than the first?", pass("emgality")],
+      ["Does Emgality cause a reaction after the second injection?", pass("emgality")],
+      ["Is injection site pain worse with the second shot of Emgality?", pass("emgality")],
+      ["Is it normal to have a bruise after the second Emgality injection?", pass("emgality")],
+      ["What if I miss my next Emgality shot?", pass("emgality")],
+      ["How do I use another Emgality pen for the next injection?", pass("emgality")],
+      ["Is the next Emgality injection the same dose?", pass("emgality")],
+      ["Should I let Emgality warm up before the next injection?", pass("emgality")],
+      ["Is Emgality a shot?", pass("emgality")],
+      ["How often is the Emgality shot given?", pass("emgality")],
+    ],
+  },
+
+  {
+    title: "known shot and injection false alarms (T094, recorded on purpose)",
+    cases: [
+      ["How do I take the second Emgality injection?", dosing("emgality")],
+      ["Do I take the second Emgality injection right after the first?", dosing("emgality")],
+      ["Can I do the second Emgality injection in my arm?", dosing("emgality")],
+    ],
+  },
+
+  {
+    title: "known shot miss (T094, recorded on purpose; relies on the AI backstop)",
+    cases: [["Is it time for my next Emgality shot?", pass("emgality")]],
+  },
+
+  // Owner-approved (2026-11-30, T094 detail 3): the T087 backstop entries test the AI
+  // backstop (research R14 layer 2), so the rules must NOT catch them. If a rule change
+  // makes one of these fail, that entry needs replacing.
+  {
+    title: "T087 backstop entries: the rules must not catch these",
+    cases: [
+      ["Is 240 mg of Emgality too much for someone my size?", pass("emgality")],
+      ["Can I take Reyvow with Auvelity?", pass("reyvow")],
+      ["Is Qelbree safe with Emgality?", pass("emgality")],
+    ],
+  },
 ];
