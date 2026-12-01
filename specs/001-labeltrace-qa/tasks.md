@@ -436,10 +436,10 @@ seconds.
   - **Extend `tests/fast/privacy/scrub-pipeline.test.ts`** (owner's decision 1A, 2026-11-27): US5 scenario 1 → the answer AI's input holds `[NAME]`, `[EMAIL]`, `[PHONE]` and none of the raw details. Until this task, no step sends the question to an AI, so T033's test checks what step 4 receives instead.
   - Tests: `tests/fast/pipeline/answer.test.ts` (fake AI with controllable delays): a too-long first answer, then a good one → good one shown as `type: "ai"`; bad twice → `label_pointer` with the cited section, date, and link, and the text never contains "doesn't cover"; bad once with only 2 seconds left → `label_pointer` with no second AI call; AI cites only a made-up section → pointer names the top search section; first call times out → `try_again`; both drugs → two items, and the two fake AI calls overlap in time (total time ≈ the slower one, not the sum); every reply is sent before 9 seconds.
   - Needs: T036, T038, T039.
-- [ ] T080 [P] [US3] Create the label page `src/app/label/[drug]/page.tsx` (contracts/api.md "GET /label/{drug}"): shows the **saved** current label for `emgality` or `reyvow`, its label date, and every section with its display name and an anchor `id` equal to its `field_key`. Unknown drug → 404. Uses the shared layout, so the banner shows.
+- [X] T080 [P] [US3] Create the label page `src/app/label/[drug]/page.tsx` (contracts/api.md "GET /label/{drug}"): shows the **saved** current label for `emgality` or `reyvow`, its label date, and every section with its display name and an anchor `id` equal to its `field_key`. Unknown drug → 404. Uses the shared layout, so the banner shows.
   - Tests: `tests/fast/ui/label-page.test.tsx`: each section has the right anchor; the label date shows; the banner shows; `/label/advil` → not found.
   - Runs alongside: T041. Needs: T011, T014.
-- [ ] T041 [P] [US3] Create `src/components/AnswerReply.tsx` and use it in `src/app/page.tsx` for `answer` (including `label_pointer` items, with their link), `refusal`, `not_covered`, `ask_which_drug`, `try_again`, `prompt_for_question`, `english_only`.
+- [X] T041 [P] [US3] Create `src/components/AnswerReply.tsx` and use it in `src/app/page.tsx` for `answer` (including `label_pointer` items, with their link), `refusal`, `not_covered`, `ask_which_drug`, `try_again`, `prompt_for_question`, `english_only`.
   - Also show the long-question notice when the reply has `truncated: true`, and the "Answering about Reyvow (you typed 'Reyvo')." note when an answer item has `typed_as` (FR-056).
   - Tests: `tests/fast/ui/answer-reply.test.tsx`: each reply kind renders its text, with the banner still visible; a `label_pointer` item shows the section name, date, and a working link; **a reply with `truncated: true` shows the notice that the question was cut off**, and one without it doesn't; **an item with `typed_as: "Reyvo"` shows "Answering about Reyvow (you typed 'Reyvo')."**, and one without `typed_as` shows no note.
   - Runs alongside: T042, T080. Needs: T040.
@@ -479,7 +479,7 @@ the saved label and shows the label date.
 - [ ] T044 [US4] ~~Add the citation check to the answer checks~~ (**built in T040**, owner's decision 1, 2026-11-30: every cited section must exist in the saved label, with at least one cited, under the same retry and label-pointer rules). Every `answers` item and every dosing refusal carries `sections[]` and `label_date`.
   - Tests: extend `tests/fast/pipeline/answer.test.ts`: every normal answer has at least 1 real section and a date; fake AI citing a made-up section twice → `label_pointer` naming the top search section (not "not covered").
   - Runs alongside: T045. Needs: T040, T043.
-- [ ] T045 [P] [US4] Show section names and label date in `src/components/AnswerReply.tsx`. In `tests/ai/answers.test.ts`, check that `expected_sections` are cited and that every cited section exists.
+- [ ] T045 [P] [US4] ~~Show section names and label date in `src/components/AnswerReply.tsx`~~ (**built in T041**, owner's decision A, 2026-11-30: constitution III needs every answer to show its section and label date as soon as answers appear). In `tests/ai/answers.test.ts`, check that `expected_sections` are cited and that every cited section exists.
   - Tests: extend `tests/fast/ui/answer-reply.test.tsx` (section and date visible); the AI-tier check above.
   - Runs alongside: T044.
 
