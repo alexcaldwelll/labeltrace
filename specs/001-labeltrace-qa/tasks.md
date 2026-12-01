@@ -429,7 +429,7 @@ seconds.
   - A **9-second limit** for the whole reply, starting when the request arrives.
   - Section search → answer AI → word-count and reading-level checks.
   - An answer the AI marks `not_covered` or `refusal` goes through T029's `replyForAnswerType()` (`src/lib/pipeline/answer-type.ts`), moved here from T029 (owner's decision 1A, 2026-11-26).
-  - **One retry only if at least 3 seconds are left.**
+  - **One retry only if at least 3 seconds are left.** The retry adds the app's note about the failed checks (owner, 2026-12-01; replaces decision 6, "the retry sends the identical request"; research R13).
   - If the checks fail twice, or fail once with no time to retry → **label pointer**: "I couldn't put this into plain language reliably. The [section name] section of the label (dated [date, written out, for example June 5, 2026]) may answer this." (owner's wording, 2026-11-30) with `link: /label/[drug]#[field_key]`. The section is the first one the AI cited that exists in the saved label, else the top section from the search. **Never** "The label doesn't cover this" here.
   - First AI call runs out of time or the AI is down → `kind: "try_again"`, nothing made up.
   - **`ai_safety_refusal` rows (owner, 2026-11-30)**: log replies with `source: "ai_safety_refusal"` so they can be counted apart from the AI's own `urgent` answers (the log column is proposed with T040's file list).

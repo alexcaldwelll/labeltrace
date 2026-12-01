@@ -20,6 +20,12 @@ export type AnswerRequest = {
   promptVersion: string;
   /** When the reply must be done, in milliseconds since 1970 (research R13). */
   deadline: number;
+  /**
+   * 2A (owner-approved 2026-12-01): on a retry only, the app's note about the failed
+   * checks, built from fixed text and numbers by retryNote() (answer-v2). Never holds
+   * the question or the answer.
+   */
+  retryNote?: string;
 };
 
 /** What the answer AI says back. */

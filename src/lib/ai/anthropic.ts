@@ -81,7 +81,7 @@ function promptFor(request: AnswerRequest): { system: string; input: string } {
   if (request.promptVersion === ANSWER_PROMPT_VERSION) {
     return {
       system: answerInstructions(request.drug),
-      input: buildAnswerInput(request.question, request.sections),
+      input: buildAnswerInput(request.question, request.sections, request.retryNote),
     };
   }
   if (request.promptVersion === DOSING_PROMPT_VERSION) {

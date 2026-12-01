@@ -7,7 +7,8 @@
 //   7. Answer checks: 120 words or fewer, reading grade 9 or lower, and every cited
 //      section exists in the saved label, with at least one cited (T044's check, folded
 //      in here by the owner's decision 1, 2026-11-30). On a fail, one retry, only if at
-//      least 3 seconds are left. The retry sends the same request again.
+//      least 3 seconds are left. The retry adds the app's note about the failed checks
+//      (2A, owner-approved 2026-12-01; research R13): fixed text and numbers only.
 // What one try can lead to:
 // - urgent (any try) → the whole reply becomes an emergency reply (ask.ts).
 // - refusal → the backstop refusal for the whole reply (decision 4).
@@ -18,13 +19,13 @@
 //   fails → the label pointer.
 import { formatLabelDate } from "@/components/EmergencyReply";
 import type { AnswerClient, AnswerReply, UrgentGroup } from "@/lib/ai/types";
-import { passesReadingLevel } from "@/lib/checks/reading-level";
-import { passesWordCount } from "@/lib/checks/word-count";
+import { passesReadingLevel, readingGrade } from "@/lib/checks/reading-level";
+import { countWords, passesWordCount } from "@/lib/checks/word-count";
 import { MSG_NOT_COVERED } from "@/lib/emergency/phrases";
 import { findSections } from "@/lib/labels/retrieve";
 import type { LabelSection } from "@/lib/labels/sections";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
-import { ANSWER_PROMPT_VERSION } from "@/lib/prompts/answer-v2";
+import { ANSWER_PROMPT_VERSION, retryNote, type FailedChecks } from "@/lib/prompts/answer-v2";
 import type { ScrubbedText } from "@/lib/scrub/types";
 
 /** The whole reply must be sent within this time (FR-053). */
@@ -76,6 +77,7 @@ async function callWithDeadline(
   ai: AnswerClient,
   input: DrugAnswerInput,
   sections: readonly LabelSection[],
+  note?: string,
 ): Promise<AnswerReply> {
   const timeLeft = input.deadline - Date.now() - CALL_RESERVE_MS;
   if (timeLeft <= 0) throw new CallTimedOut();
@@ -91,6 +93,7 @@ async function callWithDeadline(
         sections,
         promptVersion: ANSWER_PROMPT_VERSION,
         deadline: input.deadline,
+        ...(note !== undefined ? { retryNote: note } : {}),
       }),
       timeout,
     ]);
@@ -107,6 +110,16 @@ function citedSections(reply: AnswerReply, label: CurrentLabel): LabelSection[] 
     if (section && !found.includes(section)) found.push(section);
   }
   return found;
+}
+
+/** 2A: what a failed answer measured, for the retry note (numbers only). */
+function failedChecks(reply: AnswerReply, label: CurrentLabel): FailedChecks {
+  const text = reply.answer.trim();
+  const failed: FailedChecks = {};
+  if (!passesReadingLevel(text)) failed.readingGrade = readingGrade(text);
+  if (!passesWordCount(text)) failed.wordCount = countWords(text);
+  if (citedSections(reply, label).length < reply.sectionsUsed.length) failed.unknownSection = true;
+  return failed;
 }
 
 /** Word count, reading level, and citations (every cited section exists; at least one). */
@@ -164,10 +177,11 @@ export async function answerForDrug(input: DrugAnswerInput): Promise<DrugOutcome
     };
   };
 
+  let note: string | undefined;
   for (let attempt = 1; attempt <= 2; attempt++) {
     let reply: AnswerReply;
     try {
-      reply = await callWithDeadline(input.ai, input, sections);
+      reply = await callWithDeadline(input.ai, input, sections, note);
     } catch {
       return attempt === 1 ? { kind: "try_again" } : pointer();
     }
@@ -204,6 +218,7 @@ export async function answerForDrug(input: DrugAnswerInput): Promise<DrugOutcome
       };
     }
     if (attempt === 1 && input.deadline - Date.now() < RETRY_MIN_MS) return pointer();
+    if (attempt === 1) note = retryNote(failedChecks(reply, label));
   }
   return pointer();
 }

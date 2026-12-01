@@ -8,6 +8,7 @@ import type { AnswerReply, AnswerRequest } from "@/lib/ai/types";
 import type { GetLabel } from "@/lib/emergency/respond";
 import { MSG_911, MSG_988 } from "@/lib/emergency/phrases";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
+import { readingGrade } from "@/lib/checks/reading-level";
 import { ask, TRY_AGAIN_TEXT, type AskReply } from "@/lib/pipeline/ask";
 import { FakeAnswerClient } from "../../helpers/fake-ai";
 
@@ -316,5 +317,31 @@ describe("decisions 2–4 and 7 (owner, 2026-11-30)", () => {
       scripted([{ reply: normal(TOO_LONG) }, { reply: normal(GOOD), delayMs: 20_000 }]),
     );
     expect(items(reply)[0]).toMatchObject({ type: "label_pointer" });
+  });
+});
+
+// 2A (owner-approved 2026-12-01): the retry carries the app's note about the failed check.
+describe("retry note (2A)", () => {
+  it("the retry request carries the note with the measured grade and the limit; the first has none", async () => {
+    const { ai } = await run(
+      QUESTION,
+      scripted([{ reply: normal(HARD) }, { reply: normal(GOOD) }]),
+    );
+    const [first, second] = answerCalls(ai);
+    expect(first!.retryNote).toBeUndefined();
+    expect(second!.retryNote).toBe(
+      `A note from the app: your last answer was reading grade ${readingGrade(HARD).toFixed(1)}, and the limit is 9. Use shorter sentences and simpler words.`,
+    );
+  });
+
+  it("the note never holds question or answer text", async () => {
+    const { ai } = await run(
+      QUESTION,
+      scripted([{ reply: normal(HARD) }, { reply: normal(GOOD) }]),
+    );
+    const note = answerCalls(ai)[1]!.retryNote!;
+    for (const piece of ["injection site pain", "Emgality", "allergic reactions", "hives"]) {
+      expect(note).not.toContain(piece);
+    }
   });
 });
