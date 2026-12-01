@@ -1,7 +1,7 @@
 // T040: the normal answer for one drug (research R13; FR-015–FR-018, FR-052, FR-053,
 // FR-057). Steps 5–7 of the pipeline, for one drug:
 //   5. Section search (T036) over the drug's saved label.
-//   6. Answer AI (answer-v1), with the shared 9-second deadline. With no section found,
+//   6. Answer AI (answer-v2), with the shared 9-second deadline. With no section found,
 //      the AI is still called with no sections, so the urgent check runs (owner,
 //      2026-11-30).
 //   7. Answer checks: 120 words or fewer, reading grade 9 or lower, and every cited
@@ -23,7 +23,7 @@ import { MSG_NOT_COVERED } from "@/lib/emergency/phrases";
 import { findSections } from "@/lib/labels/retrieve";
 import type { LabelSection } from "@/lib/labels/sections";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
-import { ANSWER_PROMPT_VERSION } from "@/lib/prompts/answer-v1";
+import { ANSWER_PROMPT_VERSION } from "@/lib/prompts/answer-v2";
 import type { ScrubbedText } from "@/lib/scrub/types";
 
 /** The whole reply must be sent within this time (FR-053). */

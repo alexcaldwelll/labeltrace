@@ -46,7 +46,8 @@ import type { GetLabel } from "@/lib/emergency/respond";
 import { findSections } from "@/lib/labels/retrieve";
 import { labelSections, type LabelSection } from "@/lib/labels/sections";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
-import { DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v1";
+import { ANSWER_PROMPT_VERSION } from "@/lib/prompts/answer-v2";
+import { DOSING_PROMPT_VERSION, DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v2";
 import { ask, type AskReply } from "@/lib/pipeline/ask";
 import { scrub } from "@/lib/scrub";
 
@@ -100,7 +101,9 @@ function diagnostics(entryId: string, reply: AskReply, ai: CountingAI): string[]
   if (reply.kind === "answer") {
     for (const item of reply.answers.filter((i) => i.type === "label_pointer")) {
       const calls = ai.seen
-        .filter((s) => s.request.drug === item.drug && s.request.promptVersion === "answer-v1")
+        .filter(
+          (s) => s.request.drug === item.drug && s.request.promptVersion === ANSWER_PROMPT_VERSION,
+        )
         .map((s) => s.call);
       const realNames = fixtureLabel(item.drug).sections.map((section) => section.display_name);
       lines.push(...pointerDiagnostics(entryId, item.drug, calls, realNames));
@@ -111,7 +114,7 @@ function diagnostics(entryId: string, reply: AskReply, ai: CountingAI): string[]
     reply.reason === "personal_dosing" &&
     reply.dosing_source === "label_text"
   ) {
-    const call = ai.seen.find((s) => s.request.promptVersion === "dosing-v1")?.call;
+    const call = ai.seen.find((s) => s.request.promptVersion === DOSING_PROMPT_VERSION)?.call;
     const section = fixtureLabel(reply.drug).sections.find(
       (s) => s.field_key === DOSING_SECTION_KEY,
     );

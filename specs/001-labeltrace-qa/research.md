@@ -313,6 +313,11 @@ Words that may be new are explained the first time they appear.
     building the reply and saving the log row. If the **first** AI call runs out of time,
     the reply is "try again later." When both drugs are asked about, the two drug
     answers run at the same time, each with the same deadline.
+  - **Prompts (owner-approved 2026-12-01)**: answer-v2 and dosing-v2 aim for a
+    7th-grade reading level (sentences of 12 words or fewer, everyday words); the check's
+    limit stays at grade 9. Keeping the label's meaning exactly wins over reading level.
+    answer-v2 also says never to say anything about the other drug. The v1 prompts are
+    kept as the record.
   - Personal-dosing summaries go through the same checks. If they fail, the dosing
     fallback (word-for-word "Dosage and Administration" text, spec PC-7) is used, not the
     pointer. The fallback is also used when no answer AI is available (down, failing, or
@@ -378,6 +383,11 @@ Words that may be new are explained the first time they appear.
      (FR-057, owner-approved 2026-11-30). This backstop only sees questions that reach
      the answer AI: not rule refusals, personal-dosing questions, questions with no drug
      named, or non-English questions.
+     **answer-v2 (owner-approved 2026-12-01)**: refusal (c) also covers supplements,
+     herbal products, other treatments, and names the AI doesn't recognize, even when the
+     label gives general advice about other medicines; not_covered says not to answer
+     with label facts that are only near the topic. (In the PR #87 runs, "Is Qelbree
+     safe with Emgality?" and "Can I take Reyvow on a plane?" were answered.)
 - Personal-dosing questions still get the general dosing text from the label, with "Ask
   your doctor or pharmacist" (FR-011). The summary is written with the `dosing-v1` prompt
   from the "Dosage and Administration" section only. The AI never sees the question: it

@@ -81,7 +81,7 @@ async function timed(question: string, ai: FakeAnswerClient) {
 }
 
 const answerCalls = (ai: FakeAnswerClient): AnswerRequest[] =>
-  ai.calls.filter((call) => call.promptVersion === "answer-v1");
+  ai.calls.filter((call) => call.promptVersion === "answer-v2");
 
 beforeEach(() => {
   vi.useFakeTimers();

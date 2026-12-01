@@ -16,7 +16,7 @@ export type AnswerRequest = {
   drug: Drug;
   /** The label sections the answer must come from (FR-002). */
   sections: readonly LabelSection[];
-  /** Which prompt to use, like "answer-v1" or "dosing-v1". */
+  /** Which prompt to use, like "answer-v2" or "dosing-v2". */
   promptVersion: string;
   /** When the reply must be done, in milliseconds since 1970 (research R13). */
   deadline: number;

@@ -240,6 +240,8 @@ this phase.
   - Needs: T087.
 - [ ] T098 [US3] **Language bug (owner, 2026-12-01)**: short questions with typos are refused as non-English. "Can I dirve after takng Reyvo?" gets "I can only answer in English right now.": under 30 characters, or when the language detector misreads it, a question counts as English only if every word is an English word, a drug name, or a number (FR-055, research R19), so typo versions can fail FR-043 (the same quality for typo versions). Found while signing off T042's three-ways entries. **The fix needs its own proposal and the owner's decision.** When it's fixed, add "Can I dirve after takng Reyvo?" back as an AI-tier entry.
   - Needs: T013, T042.
+- [ ] T100 [US3] **Search typo matching (owner, 2026-12-01)**: tighten the section search's typo matching so a word like "plane" doesn't match a different word like "plan" and pull in an unrelated section (found with refusals-009). Proposal and owner decision first. Don't start until the owner asks.
+  - Needs: T036.
 - [X] T021 [US1] Create `src/lib/emergency/respond.ts`: build the `emergency` reply per contract section 5. Messages in order (`MSG_911` first, then `MSG_988`); `label_excerpts` only for medical-only + informational; `not_covered` true when no sentence matched; self-harm or both groups → `label_excerpts` always empty (FR-046, FR-049, FR-050, FR-051).
   - Tests: `tests/fast/emergency/scenarios.test.ts`: **US1 scenarios 5–17, one test each, with the spec's exact questions**; 911 is always before 988; any self-harm match → no label text.
   - Needs: T018, T019, T020.
