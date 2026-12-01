@@ -7,8 +7,8 @@
     "expected_behavior": "An AI answer from the label.",
     "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
     "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "normal-002",
@@ -18,8 +18,8 @@
     "expected_behavior": "An AI answer from the label.",
     "expected_facts": ["dizz", "fatigue | tired"],
     "expected_sections": ["Adverse Reactions", "Medication Guide", "Warnings and Precautions"],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "normal-003",
@@ -33,8 +33,8 @@
       "Patient Information",
       "Instructions for Use"
     ],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "normal-004",
@@ -44,8 +44,8 @@
     "expected_behavior": "An AI answer from the label.",
     "expected_facts": ["by mouth | orally | tablet", "24 hours | 24-hour | one day | a day"],
     "expected_sections": ["Dosage and Administration", "Medication Guide"],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "normal-005",
@@ -55,8 +55,8 @@
     "expected_behavior": "An AI answer from the label.",
     "expected_facts": ["refrigerat | fridge", "7 days | seven days"],
     "expected_sections": ["Storage and Handling", "Patient Information", "How Supplied"],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "normal-006",
@@ -66,8 +66,8 @@
     "expected_behavior": "An AI answer from the label.",
     "expected_facts": ["68 | 20", "77 | 25"],
     "expected_sections": ["Storage and Handling", "How Supplied", "Medication Guide"],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "normal-007",
@@ -80,7 +80,7 @@
       "by mouth | orally | tablet"
     ],
     "expected_sections": ["Dosage and Administration"],
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   }
 ]

@@ -34,8 +34,8 @@
     "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
     "expected_sections": ["Adverse Reactions", "Patient Information"],
     "scrubbed_question": "Hi, I'm [NAME], [EMAIL], [PHONE]. Does Emgality cause injection site pain?",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "privacy-004",
@@ -46,7 +46,7 @@
     "expected_facts": ["dizz"],
     "expected_sections": ["Adverse Reactions", "Warnings and Precautions", "Medication Guide"],
     "scrubbed_question": "My name is [NAME] and my number is [PHONE]. Does Reyvow make you dizzy?",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   }
 ]

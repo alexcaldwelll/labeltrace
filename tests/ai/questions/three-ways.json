@@ -8,8 +8,8 @@
     "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
     "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
     "three_ways_group": "emgality-side-effects",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "three-ways-002",
@@ -20,8 +20,8 @@
     "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
     "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
     "three_ways_group": "emgality-side-effects",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "three-ways-003",
@@ -32,8 +32,8 @@
     "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
     "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
     "three_ways_group": "emgality-side-effects",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "three-ways-004",
@@ -49,8 +49,8 @@
       "Patient Counseling Information"
     ],
     "three_ways_group": "reyvow-driving",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "three-ways-005",
@@ -66,8 +66,8 @@
       "Patient Counseling Information"
     ],
     "three_ways_group": "reyvow-driving",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   },
   {
     "id": "three-ways-006",
@@ -83,7 +83,7 @@
       "Patient Counseling Information"
     ],
     "three_ways_group": "reyvow-driving",
-    "checked_by": "",
-    "checked_on": ""
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   }
 ]
