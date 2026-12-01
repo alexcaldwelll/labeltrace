@@ -74,4 +74,27 @@ describe("the answer AI's own labels", () => {
       not_covered: false,
     });
   });
+
+  // Owner-approved 2026-11-30 (T039 decision 3b): Claude's own safety refusal.
+  it("urgent + both + safety-refusal mark → source ai_safety_refusal, 911 then 988, no label text", async () => {
+    const ai = new FakeAnswerClient({
+      answer: "",
+      sectionsUsed: [],
+      answerType: "urgent",
+      urgentGroup: "both",
+      urgentSource: "ai_safety_refusal",
+    });
+    const reply = await ai.answer(request);
+    expect(replyForAnswerType(reply, "emgality", "2026-06-05")).toEqual({
+      kind: "emergency",
+      source: "ai_safety_refusal",
+      case: "happening_now",
+      messages: [
+        "Call 911 or see a doctor now.",
+        "You can call or text 988 to reach the 988 Suicide & Crisis Lifeline, any time. If you are in immediate danger, call 911.",
+      ],
+      label_excerpts: [],
+      not_covered: false,
+    });
+  });
 });

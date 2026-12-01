@@ -177,6 +177,9 @@ past it and reaches the answer AI (prompt `answer-v1`).
   as section 5 for the same group (medical → `MSG_911`; self-harm → `MSG_988` only;
   both → `MSG_911`, then `MSG_988`), `case: "happening_now"`, no label text, and
   `not_covered: false`. The AI's own text is never shown.
+- If Claude's own safety check declines the question (`stop_reason: "refusal"`), the
+  reply is the same as `urgent` with group `both`, with `source: "ai_safety_refusal"`,
+  so these can be counted apart from the AI's own `urgent` answers.
 - **What is logged**: `answer_type = urgent`, `emergency_group`,
   `emergency_case = happening_now`, `ai_skipped = false`, `model_name`, `prompt_version`,
   the scrubbed question, the messages shown (in `answer`), and an empty

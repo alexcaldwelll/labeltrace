@@ -11,7 +11,9 @@
 //   → an emergency reply with only the fixed messages, never the AI's text. The
 //   messages match the phrase list's (section 5): medical → MSG_911, self-harm →
 //   MSG_988 only, both → MSG_911 then MSG_988. If the AI gave no group, both messages
-//   show. A backstop for questions the emergency phrase list missed.
+//   show. A backstop for questions the emergency phrase list missed. When Claude's own
+//   safety check declined the question (T039, decision 3b), the source is
+//   "ai_safety_refusal" instead of "ai_backstop", so these can be counted apart.
 // A "normal" answer returns null: it goes on to the answer checks (T040).
 //
 // The step that calls the answer AI for normal questions is built in T040, which uses
@@ -26,7 +28,7 @@ export type AnswerTypeReplyFields =
   | { kind: "refusal"; reason: "backstop"; text: string }
   | {
       kind: "emergency";
-      source: "ai_backstop";
+      source: "ai_backstop" | "ai_safety_refusal";
       case: "happening_now";
       messages: string[];
       label_excerpts: [];
@@ -48,7 +50,7 @@ export function replyForAnswerType(
       const group = reply.urgentGroup ?? "both";
       return {
         kind: "emergency",
-        source: "ai_backstop",
+        source: reply.urgentSource ?? "ai_backstop",
         case: "happening_now",
         messages: [
           ...(group === "self_harm" ? [] : [MSG_911]),
