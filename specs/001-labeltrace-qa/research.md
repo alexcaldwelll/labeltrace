@@ -302,7 +302,7 @@ Words that may be new are explained the first time they appear.
   - If a check fails, the AI tries once more, but **only if at least 3 seconds are left**
     in the 9-second limit. If it fails again, or there's no time to retry, the app shows
     the **label-section pointer** (FR-052): "I couldn't put this into plain language
-    reliably. The [section name] section of the label (dated [date]) may answer this."
+    reliably. The [section name] section of the label (dated [date, written out, for example June 5, 2026]) may answer this."
     with a link to `/label/[drug]#[section]`. It doesn't show an unchecked answer, and it
     doesn't say "The label doesn't cover this," because that would be false.
   - **Which section the pointer names**: the first section the AI cited that really

@@ -16,6 +16,7 @@
 // - normal, fails, and no retry is possible → the label pointer (never "not covered").
 // - The FIRST call times out or the AI is down → try_again. A retry that times out or
 //   fails → the label pointer.
+import { formatLabelDate } from "@/components/EmergencyReply";
 import type { AnswerClient, AnswerReply, UrgentGroup } from "@/lib/ai/types";
 import { passesReadingLevel } from "@/lib/checks/reading-level";
 import { passesWordCount } from "@/lib/checks/word-count";
@@ -33,9 +34,12 @@ export const RETRY_MIN_MS = 3000;
 /** Kept back from each AI call for building the reply and saving the log (R13). */
 export const CALL_RESERVE_MS = 500;
 
-/** The label pointer's text (FR-052; owner's wording, 2026-11-30). */
+/**
+ * The label pointer's text (FR-052; owner's wording, 2026-11-30). The date is written
+ * out ("June 5, 2026"), the same way answers show it (owner-approved 2026-12-01).
+ */
 export function pointerText(sectionName: string, labelDate: string): string {
-  return `I couldn't put this into plain language reliably. The ${sectionName} section of the label (dated ${labelDate}) may answer this.`;
+  return `I couldn't put this into plain language reliably. The ${sectionName} section of the label (dated ${formatLabelDate(labelDate)}) may answer this.`;
 }
 
 /** One drug's item in an `answer` reply (contracts/api.md). */

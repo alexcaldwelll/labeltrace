@@ -180,7 +180,7 @@ describe("the pointer's exact wording (owner, 2026-11-30)", () => {
   it("says the section may answer this, with its name and date", async () => {
     const { reply } = await run(QUESTION, scripted([{ reply: normal(HARD) }]));
     expect(items(reply)[0]!.text).toBe(
-      "I couldn't put this into plain language reliably. The Adverse Reactions section of the label (dated 2026-06-05) may answer this.",
+      "I couldn't put this into plain language reliably. The Adverse Reactions section of the label (dated June 5, 2026) may answer this.",
     );
   });
 });
