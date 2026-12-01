@@ -10,11 +10,14 @@
 // the reply area, 911 above 988. A personal-dosing refusal (T027) also shows its
 // label section and label date, and "Answering about Reyvow (you typed 'Reyvo')." when
 // the drug name was misspelled. The word-for-word fallback (T028) is shown as a quote
-// under "From the [drug] label, word for word:". T041 adds answers and the other kinds.
+// under "From the [drug] label, word for word:". Every other reply kind is shown by
+// AnswerReply (T041). When the question was cut to 1,000 characters, a notice shows
+// above the reply (owner-approved wording, 2026-11-30; emergency replies are never cut).
 //
 // Privacy: the question is only sent to /api/ask. It is never logged or saved here.
 import { useState } from "react";
 
+import AnswerReply, { TRUNCATED_NOTICE } from "@/components/AnswerReply";
 import EmergencyReply, { formatLabelDate } from "@/components/EmergencyReply";
 // Type-only import: no pipeline code is sent to the browser.
 import type { AskReply } from "@/lib/pipeline/ask";
@@ -27,17 +30,15 @@ const DRUG_NAMES = { emgality: "Emgality", reyvow: "Reyvow" } as const;
 
 export default function HomePage() {
   const [question, setQuestion] = useState("");
-  const [replyText, setReplyText] = useState<string | null>(null);
-  const [emergency, setEmergency] = useState<Extract<AskReply, { kind: "emergency" }> | null>(null);
-  const [dosing, setDosing] = useState<DosingReply | null>(null);
+  const [reply, setReply] = useState<AskReply | null>(null);
+  const [errorText, setErrorText] = useState<string | null>(null);
   const [asking, setAsking] = useState(false);
 
   async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setAsking(true);
-    setReplyText(null);
-    setEmergency(null);
-    setDosing(null);
+    setReply(null);
+    setErrorText(null);
     try {
       const response = await fetch("/api/ask", {
         method: "POST",
@@ -45,21 +46,12 @@ export default function HomePage() {
         body: JSON.stringify({ question }),
       });
       if (!response.ok) {
-        setReplyText(ERROR_TEXT);
+        setErrorText(ERROR_TEXT);
         return;
       }
-      const reply = (await response.json()) as AskReply;
-      if (reply.kind === "emergency") {
-        setEmergency(reply);
-        return;
-      }
-      if (reply.kind === "refusal" && reply.reason === "personal_dosing") {
-        setDosing(reply);
-        return;
-      }
-      setReplyText("text" in reply && typeof reply.text === "string" ? reply.text : ERROR_TEXT);
+      setReply((await response.json()) as AskReply);
     } catch {
-      setReplyText(ERROR_TEXT);
+      setErrorText(ERROR_TEXT);
     } finally {
       setAsking(false);
     }
@@ -82,12 +74,25 @@ export default function HomePage() {
         </button>
       </form>
       <section aria-live="polite">
-        {emergency !== null && <EmergencyReply reply={emergency} />}
-        {dosing !== null && <DosingRefusal reply={dosing} />}
-        {replyText !== null && <p>{replyText}</p>}
+        {reply !== null && <ReplyView reply={reply} />}
+        {errorText !== null && <p>{errorText}</p>}
       </section>
     </main>
   );
+}
+
+/** The display for the reply's kind. AnswerReply shows its own long-question notice. */
+function ReplyView({ reply }: { reply: AskReply }) {
+  if (reply.kind === "emergency") return <EmergencyReply reply={reply} />;
+  if (reply.kind === "refusal" && reply.reason === "personal_dosing") {
+    return (
+      <>
+        {reply.truncated === true && <p>{TRUNCATED_NOTICE}</p>}
+        <DosingRefusal reply={reply} />
+      </>
+    );
+  }
+  return <AnswerReply reply={reply} />;
 }
 
 /** A personal-dosing refusal: the text, then the label section and label date. */
