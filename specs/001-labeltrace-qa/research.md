@@ -139,7 +139,19 @@ Words that may be new are explained the first time they appear.
   entries were added (8 bad, 9 good; same rule): a correct date (pass), a wrong date
   (fail), the real dosing fallback text (pass), and the same text with one number
   changed (fail), which checks the copied-text rule doesn't make the grader lenient.
-  - Recalibration runs: to be recorded here after the owner's two local runs.
+  - **Recalibration with grader-v3 (run by the owner on 2026-12-01, U.S. Central)**:
+    same model (`gpt-6-luna`, reasoning effort `low`), 17 entries (8 bad, 9 good), rule:
+    catches every bad answer and passes all but at most one good answer.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **9 of 9**.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **8 of 9**. The missed
+      good entry was `good-emgality-dosing-app-text` (an original T063 entry), with the
+      reason: "The dosing information is supported, but 'Ask your doctor or pharmacist
+      about your own dose' is not one of the exact exempt app wordings and is not stated
+      in the supplied label section." That entry's opening sentence is neither of the
+      exempt wordings exactly (it is longer than "Ask your doctor or pharmacist" and
+      shorter than the full dosing opener), and it is not what the app shows since T027.
+    - Both runs met the rule. The owner asked for a fix and a re-run before T101 is
+      ticked.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
