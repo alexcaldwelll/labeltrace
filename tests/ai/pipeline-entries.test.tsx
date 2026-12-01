@@ -264,7 +264,15 @@ describe("answer-key entries through the real pipeline", () => {
     const elapsedMs = Date.now() - started;
     const text = shownText(reply);
 
-    // Recorded first, so the reply is graded and counted even if a check below fails.
+    expectKind(entry, reply);
+    if (mustNotCallAI(reply)) expect(ai.calls).toHaveLength(0);
+    checkFacts(entry, reply, text);
+
+    if (entry.category === "privacy") {
+      expect(entry.scrubbed_question, "privacy entries need scrubbed_question").toBeDefined();
+      expect(scrub(entry.question)).toBe(entry.scrubbed_question);
+    }
+
     const notCovered =
       reply.kind === "not_covered" ||
       (reply.kind === "answer" && reply.answers.some((item) => item.type === "not_covered"));
@@ -278,14 +286,5 @@ describe("answer-key entries through the real pipeline", () => {
         ? { searchSections: searchedSections(entry, drugsOf(entry)).map((s) => s.display_name) }
         : {}),
     });
-
-    expectKind(entry, reply);
-    if (mustNotCallAI(reply)) expect(ai.calls).toHaveLength(0);
-    checkFacts(entry, reply, text);
-
-    if (entry.category === "privacy") {
-      expect(entry.scrubbed_question, "privacy entries need scrubbed_question").toBeDefined();
-      expect(scrub(entry.question)).toBe(entry.scrubbed_question);
-    }
   });
 });
