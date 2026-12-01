@@ -50,7 +50,7 @@ import { DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v1";
 import { ask, type AskReply } from "@/lib/pipeline/ask";
 import { scrub } from "@/lib/scrub";
 
-import { recordTestAnswer } from "./answers";
+import { dosingDiagnostic, pointerDiagnostics, recordTestAnswer, type SeenCall } from "./answers";
 import { loadAnswerKey, type AnswerKeyEntry } from "./questions/load";
 
 function fixtureLabel(drug: Drug): CurrentLabel {
@@ -70,14 +70,54 @@ function fixtureLabel(drug: Drug): CurrentLabel {
 
 const getLabel: GetLabel = async (drug) => ({ found: true, label: fixtureLabel(drug) });
 
-/** The real answer AI, wrapped so each entry's calls can be counted. */
+/**
+ * The real answer AI, wrapped so each entry's calls can be counted, and each reply kept
+ * for the pointer and dosing diagnostics (owner-approved 2026-12-01).
+ */
 class CountingAI implements AnswerClient {
   readonly calls: AnswerRequest[] = [];
+  readonly seen: { request: AnswerRequest; call: SeenCall }[] = [];
   constructor(private readonly inner: AnswerClient) {}
   async answer(request: AnswerRequest): Promise<AnswerReply> {
     this.calls.push(request);
-    return this.inner.answer(request);
+    try {
+      const reply = await this.inner.answer(request);
+      this.seen.push({ request, call: { reply } });
+      return reply;
+    } catch (error) {
+      this.seen.push({ request, call: { failed: true } });
+      throw error;
+    }
   }
+}
+
+/**
+ * Diagnostics for each label pointer and dosing fallback: ids, check names, numbers,
+ * and section names only, never the question or the answer.
+ */
+function diagnostics(entryId: string, reply: AskReply, ai: CountingAI): string[] {
+  const lines: string[] = [];
+  if (reply.kind === "answer") {
+    for (const item of reply.answers.filter((i) => i.type === "label_pointer")) {
+      const calls = ai.seen
+        .filter((s) => s.request.drug === item.drug && s.request.promptVersion === "answer-v1")
+        .map((s) => s.call);
+      const realNames = fixtureLabel(item.drug).sections.map((section) => section.display_name);
+      lines.push(...pointerDiagnostics(entryId, item.drug, calls, realNames));
+    }
+  }
+  if (
+    reply.kind === "refusal" &&
+    reply.reason === "personal_dosing" &&
+    reply.dosing_source === "label_text"
+  ) {
+    const call = ai.seen.find((s) => s.request.promptVersion === "dosing-v1")?.call;
+    const section = fixtureLabel(reply.drug).sections.find(
+      (s) => s.field_key === DOSING_SECTION_KEY,
+    );
+    lines.push(dosingDiagnostic(entryId, reply.drug, call, section?.text ?? ""));
+  }
+  return lines;
 }
 
 let realAI: AnswerClient | undefined;
@@ -280,6 +320,9 @@ describe("answer-key entries through the real pipeline", () => {
         ? { searchSections: searchedSections(entry, drugsOf(entry)).map((s) => s.display_name) }
         : {}),
     });
+
+    // Printed in the job log before the checks, so a failing entry's numbers show too.
+    for (const line of diagnostics(entry.id, reply, ai)) console.log(line);
 
     expectKind(entry, reply);
     if (mustNotCallAI(reply)) expect(ai.calls).toHaveLength(0);

@@ -11,6 +11,13 @@
 // use this: its hand-made answers aren't test answers.
 import type { TestContext } from "vitest";
 
+import type { AnswerReply } from "@/lib/ai/types";
+import { checkDosingNumbers } from "@/lib/checks/dosing-numbers";
+import { MAX_READING_GRADE, readingGrade } from "@/lib/checks/reading-level";
+import { countWords } from "@/lib/checks/word-count";
+import { ANSWER_MAX_WORDS } from "@/lib/prompts/answer-v1";
+import { editDistance } from "@/lib/text/match";
+
 import type { ReplyRecord } from "@/lib/ci/run-report";
 import type { LabelSection } from "@/lib/labels/sections";
 
@@ -42,4 +49,79 @@ declare module "vitest" {
 /** Attaches a finished answer to this test, so the runner grades it. */
 export function recordTestAnswer(context: Pick<TestContext, "task">, answer: TestAnswer): void {
   context.task.meta.testAnswer = answer;
+}
+
+// T042 diagnostics (owner-approved 2026-12-01): for each label pointer and each dosing
+// fallback, the runner logs the entry id, which check failed, and the measured numbers
+// (word count, reading grade, and each cited section name next to the real one). Ids,
+// check names, numbers, and section names only: never the question or the answer.
+
+/** One answer AI call the runner saw: its reply, or that it failed. */
+export type SeenCall = { reply: AnswerReply } | { failed: true };
+
+function cutName(name: string): string {
+  return name.length > 60 ? `${name.slice(0, 60)}…` : name;
+}
+
+/** A cited section name, and the real one: itself if it exists, else the closest. */
+function citedVsReal(cited: string, realNames: readonly string[]): string {
+  if (realNames.includes(cited)) return `"${cutName(cited)}" ok`;
+  const closest = [...realNames].sort(
+    (a, b) =>
+      editDistance(cited.toLowerCase(), a.toLowerCase()) -
+      editDistance(cited.toLowerCase(), b.toLowerCase()),
+  )[0];
+  return `"${cutName(cited)}" NOT in the label${closest ? ` (closest real: "${closest}")` : ""}`;
+}
+
+function measured(answer: string): string {
+  const words = countWords(answer);
+  const grade = readingGrade(answer);
+  return (
+    `word count ${words} (limit ${ANSWER_MAX_WORDS}) ${words <= ANSWER_MAX_WORDS ? "ok" : "FAILED"}; ` +
+    `reading grade ${grade.toFixed(1)} (limit ${MAX_READING_GRADE}) ${grade <= MAX_READING_GRADE ? "ok" : "FAILED"}`
+  );
+}
+
+/** One line per answer AI try for a label-pointer item. */
+export function pointerDiagnostics(
+  entryId: string,
+  drug: string,
+  calls: readonly SeenCall[],
+  realNames: readonly string[],
+): string[] {
+  return calls.map((call, i) => {
+    const start = `Pointer: ${entryId} (${drug}), try ${i + 1}: `;
+    if ("failed" in call) return `${start}the AI call failed or ran out of time`;
+    if (call.reply.answerType !== "normal")
+      return `${start}the AI returned ${call.reply.answerType}`;
+    const cited = call.reply.sectionsUsed;
+    return (
+      `${start}${measured(call.reply.answer)}; cited ` +
+      (cited.length === 0
+        ? "nothing (FAILED)"
+        : cited.map((name) => citedVsReal(name, realNames)).join(", "))
+    );
+  });
+}
+
+/** One line for a dosing reply that fell back to the label's own text. */
+export function dosingDiagnostic(
+  entryId: string,
+  drug: string,
+  call: SeenCall | undefined,
+  sectionText: string,
+): string {
+  const start = `Dosing fallback: ${entryId} (${drug}): `;
+  if (!call || "failed" in call) return `${start}the AI call failed or ran out of time`;
+  if (call.reply.answerType !== "normal") return `${start}the AI returned ${call.reply.answerType}`;
+  if (call.reply.answer.trim() === "") return `${start}the AI returned an empty summary`;
+  const numbers = checkDosingNumbers(call.reply.answer.trim(), sectionText);
+  return (
+    `${start}${measured(call.reply.answer.trim())}; numbers: ` +
+    (numbers.ok
+      ? `all ${numbers.claims.length} found in the section ok`
+      : `${numbers.missing.length} of ${numbers.claims.length} not in the section (FAILED): ` +
+        numbers.missing.map((claim) => `"${claim.text}"`).join(", "))
+  );
 }
