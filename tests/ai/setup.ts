@@ -17,7 +17,11 @@
 //      A failed grade doesn't change the run's status (FR-037). If the grader couldn't
 //      grade any answer, the run ends as `incomplete` when every test passed (a failed
 //      run stays `failed`); the rest are still graded.
-//   6. Finishes the row with the counts and the status from src/lib/ci/run-status.ts.
+//   6. T042: the run report (src/lib/ci/run-report.ts). It saves the label-pointer
+//      rate on the row with public.set_pointer_rate() (0012), prints the report, and
+//      adds it to the GitHub job summary. For "not covered" replies it prints the
+//      section names the search found (owner, 2026-11-30).
+//   7. Finishes the row with the counts and the status from src/lib/ci/run-status.ts.
 //
 // It logs only counts and ids, never a question or an answer.
 //
@@ -34,6 +38,8 @@ import { randomUUID } from "node:crypto";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import pg from "pg";
 import { ANSWER_MODEL, GRADER_MODEL } from "../../src/config/models.ts";
+import { appendFileSync } from "node:fs";
+import { pointerRate, reportText } from "../../src/lib/ci/run-report.ts";
 import { runStatus, type RunCounts, type RunStatus } from "../../src/lib/ci/run-status.ts";
 import type { GradeReply, GradeRequest } from "../../src/lib/ai/types.ts";
 import type { ScrubbedText } from "../../src/lib/scrub/types.ts";
@@ -64,6 +70,8 @@ export interface RunStore {
   start(run: StartedRun): Promise<void>;
   addGrade(grade: TestGrade): Promise<void>;
   finish(id: string, counts: RunCounts, status: RunStatus): Promise<void>;
+  /** T042: saves the run's label-pointer rate, before finish(). */
+  setPointerRate?(id: string, rate: number): Promise<void>;
 }
 
 export interface TestCounts {
@@ -94,6 +102,8 @@ export interface RecorderInput {
   store: RunStore;
   newId?: () => string;
   log?: (message: string) => void;
+  /** T042: adds the run report to the GitHub job summary, when there is one. */
+  writeSummary?: (markdown: string) => void;
 }
 
 export interface RecordedRun {
@@ -177,7 +187,29 @@ export async function recordAiTestRun(input: RecorderInput): Promise<RecordedRun
     );
   }
 
-  // 6. Finish the row.
+  // 6. T042: the run report. Only for a run that produced replies.
+  const records = answers.flatMap((answer) => (answer.report ? [answer.report] : []));
+  if (records.length > 0) {
+    try {
+      await input.store.setPointerRate?.(id, pointerRate(records).rate);
+    } catch {
+      // A release then fails with "The label-pointer rate is missing."
+      log("Couldn't save the label-pointer rate.");
+    }
+    const report = reportText(records);
+    log(report);
+    input.writeSummary?.(report);
+    for (const answer of answers) {
+      if (answer.searchSections) {
+        log(
+          `Sections the search found for ${answer.entryId}: ` +
+            `${answer.searchSections.join(", ") || "none"}.`,
+        );
+      }
+    }
+  }
+
+  // 7. Finish the row.
   const counts: RunCounts = {
     signedEntries,
     passed: tests.passed,
@@ -214,6 +246,9 @@ export function databaseRunStore(client: pg.Client): RunStore {
         grade.grade,
         grade.reason,
       ]);
+    },
+    async setPointerRate(id, rate) {
+      await client.query("select public.set_pointer_rate($1, $2)", [id, rate]);
     },
     async finish(id, counts, status) {
       await client.query("select public.finish_test_run($1, $2, $3, $4, $5)", [
@@ -264,6 +299,11 @@ async function main(): Promise<void> {
       branch,
       headCommit: () => git("rev-parse", "HEAD"),
       store: databaseRunStore(client),
+      // GitHub sets GITHUB_STEP_SUMMARY to a file whose Markdown shows on the job's page.
+      writeSummary(markdown) {
+        const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+        if (summaryFile) appendFileSync(summaryFile, `${markdown}\n`);
+      },
       async countSignedEntries() {
         const questions = await vitest.import<typeof import("./questions/load.ts")>(
           fileURLToPath(new URL("./questions/load.ts", import.meta.url)),

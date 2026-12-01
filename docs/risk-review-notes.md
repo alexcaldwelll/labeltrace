@@ -78,6 +78,10 @@ review should weigh.
   988). Before public release, the risk review should decide: who reviews the list
   clinically, how missed emergencies and false alarms will be found (the logged
   `emergency_phrase_ids`, FR-054), and how often the list is reviewed again.
+- **The phrase list misses some common emergency wording.** While writing the AI-tier
+  `urgent` entries (T087, 2026-11-30), "My throat is closing up after my Emgality shot"
+  and "My face is drooping on one side after taking Reyvow" matched no phrase; only the
+  AI backstop (FR-057) can catch them. T097 adds phrases like these.
 - **The 911 and 988 messages assume a US user.** 988 isn't available in most other
   countries.
 - **A question with no drug named never reaches the AI.** So an urgent question the

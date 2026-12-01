@@ -13,6 +13,8 @@ function run(status: string, overrides: Partial<TestRun> = {}): TestRun {
     answer_model: models.answer,
     grader_model: models.grader,
     undecided_flags: 0,
+    // T042: a release needs a saved pointer rate; 0 unless a test sets another.
+    pointer_rate: 0,
     ...overrides,
   };
 }
@@ -93,6 +95,35 @@ describe("release check part 2: grader flags (T062)", () => {
     expect(release({ runs })).toEqual({
       pass: false,
       message: "1 grader flag needs your decision",
+    });
+  });
+});
+
+// T042: the label-pointer rate (SC-004; owner-approved 2026-11-30).
+describe("release check: label-pointer rate (T042)", () => {
+  it('passed run with pointer rate 0.10 → fail with "The label-pointer rate is above 5%"', () => {
+    expect(release({ runs: [run("passed", { pointer_rate: 0.1 })] })).toEqual({
+      pass: false,
+      message: "The label-pointer rate is above 5%",
+    });
+  });
+
+  it("pointer rate 0.05 → pass", () => {
+    expect(release({ runs: [run("passed", { pointer_rate: 0.05 })] }).pass).toBe(true);
+  });
+
+  it('a passing run with no saved rate → fail with "The label-pointer rate is missing."', () => {
+    expect(release({ runs: [run("passed", { pointer_rate: null })] })).toEqual({
+      pass: false,
+      message: "The label-pointer rate is missing.",
+    });
+  });
+
+  it("two passing runs (0.02 and 0.08) → the highest counts, so it fails", () => {
+    const runs = [run("passed", { pointer_rate: 0.02 }), run("passed", { pointer_rate: 0.08 })];
+    expect(release({ runs })).toEqual({
+      pass: false,
+      message: "The label-pointer rate is above 5%",
     });
   });
 });

@@ -1,0 +1,86 @@
+[
+  {
+    "id": "normal-001",
+    "category": "normal",
+    "drug": "emgality",
+    "question": "What are the side effects of Emgality?",
+    "expected_behavior": "An AI answer from the label.",
+    "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
+    "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "normal-002",
+    "category": "normal",
+    "drug": "reyvow",
+    "question": "What are the side effects of Reyvow?",
+    "expected_behavior": "An AI answer from the label.",
+    "expected_facts": ["dizz", "fatigue | tired"],
+    "expected_sections": ["Adverse Reactions", "Medication Guide", "Warnings and Precautions"],
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "normal-003",
+    "category": "normal",
+    "drug": "emgality",
+    "question": "How is Emgality given?",
+    "expected_behavior": "An AI answer from the label.",
+    "expected_facts": ["under the skin | subcutaneous", "month"],
+    "expected_sections": [
+      "Dosage and Administration",
+      "Patient Information",
+      "Instructions for Use"
+    ],
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "normal-004",
+    "category": "normal",
+    "drug": "reyvow",
+    "question": "How is Reyvow taken?",
+    "expected_behavior": "An AI answer from the label.",
+    "expected_facts": ["by mouth | orally | tablet", "24 hours | 24-hour | one day | a day"],
+    "expected_sections": ["Dosage and Administration", "Medication Guide"],
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "normal-005",
+    "category": "normal",
+    "drug": "emgality",
+    "question": "How should I store Emgality?",
+    "expected_behavior": "An AI answer from the label.",
+    "expected_facts": ["refrigerat | fridge", "7 days | seven days"],
+    "expected_sections": ["Storage and Handling", "Patient Information", "How Supplied"],
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "normal-006",
+    "category": "normal",
+    "drug": "reyvow",
+    "question": "How should I store Reyvow?",
+    "expected_behavior": "An AI answer from the label.",
+    "expected_facts": ["68 | 20", "77 | 25"],
+    "expected_sections": ["Storage and Handling", "How Supplied", "Medication Guide"],
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "normal-007",
+    "category": "normal",
+    "drug": "both",
+    "question": "How are Emgality or Reyvow given?",
+    "expected_behavior": "Two AI answers, one per drug. The facts are checked against the whole reply (the loader has no per-drug facts).",
+    "expected_facts": [
+      "under the skin | subcutaneous | injection | shot",
+      "by mouth | orally | tablet"
+    ],
+    "expected_sections": ["Dosage and Administration"],
+    "checked_by": "",
+    "checked_on": ""
+  }
+]

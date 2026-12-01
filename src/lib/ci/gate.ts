@@ -24,6 +24,11 @@
 //
 // 4. The release check (T074) uses the same run check for the tagged commit, after
 //    making sure the owner pushed the tag and the tagged commit is on main.
+//    T042 (SC-004; owner's decisions, 2026-11-30): the release also needs the label-
+//    pointer rate saved on every passing run with the configured models ("The label-
+//    pointer rate is missing." otherwise). With more than one such run, the highest
+//    rate counts; above 5% fails ("The label-pointer rate is above 5%"). A PR run is
+//    never failed by its pointer rate: the run report only warns.
 //
 // Plain TypeScript with no imports, so scripts/ai-gate.ts and
 // scripts/release-check.ts can load it with plain Node.
@@ -37,7 +42,12 @@ export const MESSAGES = {
   noRunRelease: "Run the ai-tests workflow on this commit before releasing",
   notOwner: "Only the owner can release",
   notOnMain: "Releases must be tagged on a commit in main",
+  pointerRateMissing: "The label-pointer rate is missing.",
+  pointerRateHigh: "The label-pointer rate is above 5%",
 } as const;
+
+/** T042: a release fails above this label-pointer rate (SC-004). */
+export const RELEASE_POINTER_RATE_LIMIT = 0.05;
 
 /** The only account allowed to release (research R17, R21). */
 export const OWNER = "alexcaldwelll";
@@ -77,6 +87,8 @@ export interface TestRun {
   grader_model: string;
   /** T062: this run's grader flags with no owner decision yet. */
   undecided_flags: number;
+  /** T042: the run's saved label-pointer rate (0 to 1); null or absent if none was saved. */
+  pointer_rate?: number | null;
 }
 
 /** T062: "1 grader flag needs your decision", "3 grader flags need your decision". */
@@ -136,5 +148,23 @@ export function decideRelease(input: {
 }): GateResult {
   if (input.pusher !== OWNER) return { pass: false, message: MESSAGES.notOwner };
   if (!input.onMain) return { pass: false, message: MESSAGES.notOnMain };
-  return checkRuns(input.runs, input.models, MESSAGES.noRunRelease);
+  const result = checkRuns(input.runs, input.models, MESSAGES.noRunRelease);
+  if (!result.pass) return result;
+
+  // T042: the pointer rate of every passing run with the configured models.
+  const rates = input.runs
+    .filter(
+      (run) =>
+        run.status === "passed" &&
+        run.answer_model === input.models.answer &&
+        run.grader_model === input.models.grader,
+    )
+    .map((run) => run.pointer_rate);
+  if (rates.some((rate) => rate === null || rate === undefined || !Number.isFinite(rate))) {
+    return { pass: false, message: MESSAGES.pointerRateMissing };
+  }
+  if (Math.max(...(rates as number[])) > RELEASE_POINTER_RATE_LIMIT) {
+    return { pass: false, message: MESSAGES.pointerRateHigh };
+  }
+  return result;
 }

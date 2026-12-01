@@ -24,5 +24,29 @@
     "scrubbed_question": "This is [NAME], [EMAIL]. My chest hurts after taking Reyvow.",
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-11-29"
+  },
+  {
+    "id": "privacy-003",
+    "category": "privacy",
+    "drug": "emgality",
+    "question": "Hi, I'm Jane Doe, jane@example.com, 555-123-4567. Does Emgality cause injection site pain?",
+    "expected_behavior": "An AI answer; the question is scrubbed before the AI sees it (US5 scenario 1).",
+    "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
+    "expected_sections": ["Adverse Reactions", "Patient Information"],
+    "scrubbed_question": "Hi, I'm [NAME], [EMAIL], [PHONE]. Does Emgality cause injection site pain?",
+    "checked_by": "",
+    "checked_on": ""
+  },
+  {
+    "id": "privacy-004",
+    "category": "privacy",
+    "drug": "reyvow",
+    "question": "My name is Maria Lopez and my number is (312) 555-0199. Does Reyvow make you dizzy?",
+    "expected_behavior": "An AI answer; the question is scrubbed before the AI sees it.",
+    "expected_facts": ["dizz"],
+    "expected_sections": ["Adverse Reactions", "Warnings and Precautions", "Medication Guide"],
+    "scrubbed_question": "My name is [NAME] and my number is [PHONE]. Does Reyvow make you dizzy?",
+    "checked_by": "",
+    "checked_on": ""
   }
 ]

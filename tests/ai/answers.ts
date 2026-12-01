@@ -11,6 +11,7 @@
 // use this: its hand-made answers aren't test answers.
 import type { TestContext } from "vitest";
 
+import type { ReplyRecord } from "@/lib/ci/run-report";
 import type { LabelSection } from "@/lib/labels/sections";
 
 /** One finished test answer, waiting to be graded. */
@@ -23,6 +24,13 @@ export type TestAnswer = {
   answer: string;
   /** The label sections behind the reply (may be empty, for example a refusal). */
   sections: LabelSection[];
+  /** T042: what the run report needs from this reply (src/lib/ci/run-report.ts). */
+  report?: ReplyRecord;
+  /**
+   * T087 (owner, 2026-11-30): for "not covered" replies, the section names the search
+   * found. Section names only, never question text, so the runner may print them.
+   */
+  searchSections?: string[];
 };
 
 declare module "vitest" {
