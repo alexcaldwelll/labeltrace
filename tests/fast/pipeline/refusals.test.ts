@@ -1,6 +1,6 @@
 // T027: refusals are step 4 (src/lib/refusals/respond.ts, src/lib/pipeline/ask.ts;
 // FR-011, FR-012, FR-013, FR-019; contracts/api.md `refusal` and `ask_which_drug`).
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import type { GetLabel } from "@/lib/emergency/respond";
 import type { CurrentLabel } from "@/lib/labels/store";
 import { ask, TRY_AGAIN_TEXT } from "@/lib/pipeline/ask";
@@ -198,5 +198,43 @@ describe("dosing fallback (T028)", () => {
   it("dosing_source is ai_summary when the summary is shown", async () => {
     const reply = await ask("How much Emgality should I take?", { getLabel, answerAI: fakeAI() });
     expect(reply).toMatchObject({ dosing_source: "ai_summary", prompt_version: "dosing-v1" });
+  });
+});
+
+// Owner-approved (2026-11-30, T040 decision 5 and detail 3): the dosing summary gets the
+// same word-count and reading-level checks (no retry) and the shared 9-second deadline.
+describe("dosing summary checks (T040)", () => {
+  const dosingAI = (answer: string) =>
+    new FakeAnswerClient({ answer, sectionsUsed: [], answerType: "normal" });
+
+  it("a summary over 120 words → the label's own text", async () => {
+    const long = Array.from({ length: 26 }, () => "Emgality is given once monthly.").join(" ");
+    const reply = await ask("How much Emgality should I take?", {
+      getLabel,
+      answerAI: dosingAI(long),
+    });
+    expect(reply).toMatchObject({ dosing_source: "label_text" });
+  });
+
+  it("a summary above grade 9 → the label's own text", async () => {
+    const hard =
+      "Serious allergic reactions, such as trouble breathing and hives, have been reported after treatment, sometimes appearing several days after the injection. If a serious allergic reaction happens, treatment should be stopped and appropriate medical care should be started right away.";
+    const reply = await ask("How much Emgality should I take?", {
+      getLabel,
+      answerAI: dosingAI(hard),
+    });
+    expect(reply).toMatchObject({ dosing_source: "label_text" });
+  });
+
+  it("the dosing AI's deadline is the pipeline's 9-second deadline", async () => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date("2026-11-30T12:00:00Z"));
+    try {
+      const ai = fakeAI();
+      await ask("How much Emgality should I take?", { getLabel, answerAI: ai });
+      expect(ai.calls[0]!.deadline).toBe(Date.parse("2026-11-30T12:00:00Z") + 9000);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

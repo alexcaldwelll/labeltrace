@@ -19,9 +19,16 @@ import { MSG_911, MSG_988 } from "./phrases";
 
 export type GetLabel = (drug: Drug) => Promise<CurrentLabelResult>;
 
+/**
+ * Where an emergency reply came from (T040; FR-057): the phrase list, the answer AI's
+ * urgent backstop, or Claude's own safety refusal (T039).
+ */
+export type EmergencySource = "phrase_list" | "ai_backstop" | "ai_safety_refusal";
+
 /** The emergency reply's own fields (ask.ts adds the disclaimer). */
 export interface EmergencyReplyFields {
   kind: "emergency";
+  source: EmergencySource;
   /** The medical case; null when only self-harm phrases matched. */
   case: EmergencyCase | null;
   /** 911 first, then 988. */
@@ -49,6 +56,7 @@ export async function buildEmergencyReply(
   if (!medical || selfHarm || emergencyCase !== "informational") {
     return {
       kind: "emergency",
+      source: "phrase_list",
       case: emergencyCase,
       messages,
       label_excerpts: [],
@@ -68,6 +76,7 @@ export async function buildEmergencyReply(
   }
   return {
     kind: "emergency",
+    source: "phrase_list",
     case: emergencyCase,
     messages,
     label_excerpts,

@@ -175,7 +175,8 @@ past it and reaches the answer AI (prompt `answer-v1`).
   about.
 - **What shows**: an `emergency` reply with `source: "ai_backstop"`, the same messages
   as section 5 for the same group (medical → `MSG_911`; self-harm → `MSG_988` only;
-  both → `MSG_911`, then `MSG_988`), `case: "happening_now"`, no label text, and
+  both → `MSG_911`, then `MSG_988`), `case: "happening_now"` (or `case: null` when only
+  the self-harm group applies, matching section 5; owner, 2026-11-30), no label text, and
   `not_covered: false`. The AI's own text is never shown.
 - If Claude's own safety check declines the question (`stop_reason: "refusal"`), the
   reply is the same as `urgent` with group `both`, with `source: "ai_safety_refusal"`,

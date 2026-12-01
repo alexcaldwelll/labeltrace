@@ -120,6 +120,44 @@ describe("log_entries", () => {
     expect(result.rows[0]!.created_at).toBeInstanceOf(Date);
   });
 
+  // T040, migration 0011 (owner-approved 2026-11-30).
+  it("accepts an urgent row with ai_backstop, and one with ai_safety_refusal", async () => {
+    for (const emergency_source of ["ai_backstop", "ai_safety_refusal"]) {
+      const { sql, params } = insertQuestionRow({
+        answer_type: "urgent",
+        emergency_source,
+        answer: "Call 911 or see a doctor now.",
+      });
+      await db.query(sql, params);
+    }
+  });
+
+  it("rejects an urgent row with no source", async () => {
+    const { sql, params } = insertQuestionRow({ answer_type: "urgent" });
+    expect(await failingQuery(sql, params)).toBe("23514");
+  });
+
+  it("rejects emergency_source on a normal row", async () => {
+    const { sql, params } = insertQuestionRow({ emergency_source: "phrase_list" });
+    expect(await failingQuery(sql, params)).toBe("23514");
+  });
+
+  it("rejects a non-English row with a source", async () => {
+    const code = await failingQuery(
+      `insert into public.log_entries (answer_type, emergency_source)
+       values ('emergency', 'phrase_list')`,
+    );
+    expect(code).toBe("23514");
+  });
+
+  it("rejects a bad emergency_source value", async () => {
+    const { sql, params } = insertQuestionRow({
+      answer_type: "emergency",
+      emergency_source: "guess",
+    });
+    expect(await failingQuery(sql, params)).toBe("23514");
+  });
+
   it("has no column that could hold the raw question", async () => {
     const result = await db.query<{ column_name: string }>(
       `select column_name from information_schema.columns

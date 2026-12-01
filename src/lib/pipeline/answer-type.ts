@@ -29,7 +29,7 @@ export type AnswerTypeReplyFields =
   | {
       kind: "emergency";
       source: "ai_backstop" | "ai_safety_refusal";
-      case: "happening_now";
+      case: "happening_now" | null;
       messages: string[];
       label_excerpts: [];
       not_covered: false;
@@ -51,7 +51,8 @@ export function replyForAnswerType(
       return {
         kind: "emergency",
         source: reply.urgentSource ?? "ai_backstop",
-        case: "happening_now",
+        // Self-harm only: null, matching the phrase list (owner's decision 2026-11-30).
+        case: group === "self_harm" ? null : "happening_now",
         messages: [
           ...(group === "self_harm" ? [] : [MSG_911]),
           ...(group === "medical" ? [] : [MSG_988]),

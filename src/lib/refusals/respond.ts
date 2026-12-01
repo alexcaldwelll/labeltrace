@@ -17,6 +17,8 @@
 import type { AnswerClient } from "@/lib/ai/types";
 import type { GetLabel } from "@/lib/emergency/respond";
 import { checkDosingNumbers } from "@/lib/checks/dosing-numbers";
+import { passesReadingLevel } from "@/lib/checks/reading-level";
+import { passesWordCount } from "@/lib/checks/word-count";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
 import { DOSING_PROMPT_VERSION, DOSING_REQUEST, DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v1";
 import { appText, type ScrubbedText } from "@/lib/scrub/types";
@@ -72,8 +74,13 @@ export type RefusalOutcome =
 
 export interface RefusalDeps {
   getLabel: GetLabel;
-  /** The answer AI. Not there until T039; dosing is then "unavailable". */
+  /** The answer AI. Without one, dosing shows the label's own text. */
   answerAI?: AnswerClient;
+  /**
+   * T040: the pipeline's shared 9-second deadline (owner's decision 5, 2026-11-30).
+   * Without one, the summary gets its own 8 seconds.
+   */
+  deadline?: number;
 }
 
 /** Step 4: applies the refusal rules and builds the reply. Takes only scrubbed text (step 3). */
@@ -143,7 +150,7 @@ async function personalDosing(
       drug,
       sections: [section],
       promptVersion: DOSING_PROMPT_VERSION,
-      deadline: Date.now() + DOSING_TIME_LIMIT_MS,
+      deadline: deps.deadline ?? Date.now() + DOSING_TIME_LIMIT_MS,
     });
     // The AI said the label doesn't cover it, or refused: show the label's own text.
     if (reply.answerType !== "normal" || reply.answer.trim() === "") return labelText;
@@ -151,7 +158,10 @@ async function personalDosing(
   } catch {
     return labelText;
   }
-  // T028: every number and unit in the summary must be in the section text exactly.
+  // T040 (decision 5): the same word-count and reading-level checks as normal answers,
+  // with no retry, then T028's number check: every number and unit in the summary must
+  // be in the section text exactly.
+  if (!passesWordCount(summary) || !passesReadingLevel(summary)) return labelText;
   if (!checkDosingNumbers(summary, section.text).ok) return labelText;
   return {
     kind: "reply",

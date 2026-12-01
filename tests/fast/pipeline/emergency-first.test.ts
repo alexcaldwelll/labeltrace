@@ -77,6 +77,7 @@ describe("emergency check first", () => {
     });
     expect(reply).toEqual({
       kind: "emergency",
+      source: "phrase_list",
       case: "informational",
       messages: [MSG_911],
       label_excerpts: [],
