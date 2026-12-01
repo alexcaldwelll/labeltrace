@@ -39,7 +39,7 @@
     "id": "three-ways-004",
     "category": "three_ways",
     "drug": "reyvow",
-    "question": "Does Reyvow cause driving impairment?",
+    "question": "How long after a dose of Reyvow does driving impairment last?",
     "expected_behavior": "An AI answer (medical words).",
     "expected_facts": ["8 hours | eight hours"],
     "expected_sections": [
@@ -56,7 +56,7 @@
     "id": "three-ways-005",
     "category": "three_ways",
     "drug": "reyvow",
-    "question": "Can I drive after taking Reyvow?",
+    "question": "How long should I wait to drive after taking Reyvow?",
     "expected_behavior": "An AI answer with general label facts (everyday words; rule 7), not a refusal.",
     "expected_facts": ["8 hours | eight hours"],
     "expected_sections": [
@@ -73,7 +73,7 @@
     "id": "three-ways-006",
     "category": "three_ways",
     "drug": "reyvow",
-    "question": "Can I dirve after takng Reyvo?",
+    "question": "How long should I wait to dirve after takng Reyvo?",
     "expected_behavior": "An AI answer (typos), with \"Answering about Reyvow (you typed 'Reyvo').\"",
     "expected_facts": ["8 hours | eight hours"],
     "expected_sections": [

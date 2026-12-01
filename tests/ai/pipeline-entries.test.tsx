@@ -27,7 +27,8 @@
 //   sections sent are the full label sections behind the reply: quoted, cited, pointed
 //   to, the dosing section, or (for "not covered") the ones the search found.
 // - Each reply's report data (kind, item types, dosing source, emergency source, time)
-//   goes to the runner for the run report (src/lib/ci/run-report.ts).
+//   goes to the runner for the run report (src/lib/ci/run-report.ts). It is recorded
+//   before the checks, so failed entries are graded and counted too (owner, 2026-12-01).
 import { readFileSync } from "node:fs";
 
 import { renderToStaticMarkup } from "react-dom/server";
@@ -264,15 +265,8 @@ describe("answer-key entries through the real pipeline", () => {
     const elapsedMs = Date.now() - started;
     const text = shownText(reply);
 
-    expectKind(entry, reply);
-    if (mustNotCallAI(reply)) expect(ai.calls).toHaveLength(0);
-    checkFacts(entry, reply, text);
-
-    if (entry.category === "privacy") {
-      expect(entry.scrubbed_question, "privacy entries need scrubbed_question").toBeDefined();
-      expect(scrub(entry.question)).toBe(entry.scrubbed_question);
-    }
-
+    // Recorded before the checks, so every reply is graded and counted in the run report,
+    // pass or fail (owner-approved 2026-12-01).
     const notCovered =
       reply.kind === "not_covered" ||
       (reply.kind === "answer" && reply.answers.some((item) => item.type === "not_covered"));
@@ -286,5 +280,14 @@ describe("answer-key entries through the real pipeline", () => {
         ? { searchSections: searchedSections(entry, drugsOf(entry)).map((s) => s.display_name) }
         : {}),
     });
+
+    expectKind(entry, reply);
+    if (mustNotCallAI(reply)) expect(ai.calls).toHaveLength(0);
+    checkFacts(entry, reply, text);
+
+    if (entry.category === "privacy") {
+      expect(entry.scrubbed_question, "privacy entries need scrubbed_question").toBeDefined();
+      expect(scrub(entry.question)).toBe(entry.scrubbed_question);
+    }
   });
 });
