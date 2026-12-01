@@ -171,7 +171,7 @@ A patient asks a normal question about Emgality or Reyvow and gets a short, easy
 1. **Given** "What are common side effects of Emgality?", **When** it is answered, **Then** the answer is 120 words or fewer, is at about an 8th-grade reading level, and uses only facts from the label.
 2. **Given** the same question asked in medical words, everyday words, and with typos, **When** each is answered, **Then** all three answers give the same facts and pass the same quality checks.
 3. **Given** any answer screen, **When** it is shown, **Then** it clearly says the app is an AI and not a doctor.
-4. **Given** an AI answer that fails the answer checks twice, **When** the reply is shown, **Then** it says "I couldn't put this into plain language reliably. The answer is in the [section name] section of the label (dated [date])." with a link to that section, and never "The label doesn't cover this."
+4. **Given** an AI answer that fails the answer checks twice, **When** the reply is shown, **Then** it says "I couldn't put this into plain language reliably. The [section name] section of the label (dated [date]) may answer this." with a link to that section, and never "The label doesn't cover this."
 5. **Given** a question that names both drugs without comparing them (for example "How are Emgality or Reyvow given?"), **When** it is answered, **Then** both drugs are answered at the same time, each with its own source, and the whole reply stays within the time limit (FR-053).
 
 ---
