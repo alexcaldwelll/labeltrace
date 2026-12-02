@@ -3,7 +3,9 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
+import { scrub } from "@/lib/scrub";
 import { loadAnswerKey, parseAnswerKeyEntries } from "../../ai/questions/load";
 
 function goodEntry(overrides: Record<string, unknown> = {}): Record<string, unknown> {
@@ -122,5 +124,44 @@ describe("loadAnswerKey", () => {
   it("gives an empty list for an empty or missing folder", () => {
     expect(loadAnswerKey(folderWith({}))).toEqual([]);
     expect(loadAnswerKey(join(tmpdir(), "answer-key-does-not-exist"))).toEqual([]);
+  });
+});
+
+// T042, T087 (owner-approved 2026-11-30).
+describe("T042 and T087 additions", () => {
+  it("accepts the refusal_backstop and urgent categories", () => {
+    for (const category of ["refusal_backstop", "urgent"]) {
+      const entry = goodEntry({ category });
+      expect(parseAnswerKeyEntries([entry], "test.json")).toEqual([entry]);
+    }
+  });
+
+  it("refuses a three_ways_group whose entries have different expected_facts", () => {
+    const dir = folderWith({
+      "a.json": [
+        goodEntry({ id: "g-1", category: "three_ways", three_ways_group: "g" }),
+        goodEntry({
+          id: "g-2",
+          category: "three_ways",
+          three_ways_group: "g",
+          expected_facts: ["something else"],
+        }),
+      ],
+    });
+    expect(() => loadAnswerKey(dir)).toThrow(/different expected_facts from "g-1"/);
+  });
+
+  // Read straight from the file (not the loader), so it works before the owner signs off.
+  it("every privacy entry's scrubbed_question is exactly what scrub() gives", () => {
+    const entries = JSON.parse(
+      readFileSync(new URL("../../ai/questions/privacy.json", import.meta.url), "utf8"),
+    ) as { id: string; question: string; scrubbed_question?: string }[];
+    const withScrubbed = entries.filter((entry) => entry.scrubbed_question !== undefined);
+    expect(withScrubbed.map((entry) => entry.id)).toEqual(
+      expect.arrayContaining(["privacy-003", "privacy-004"]),
+    );
+    for (const entry of withScrubbed) {
+      expect(scrub(entry.question), entry.id).toBe(entry.scrubbed_question);
+    }
   });
 });

@@ -9,7 +9,10 @@
 // - `checked_by` and `checked_on` are required (FR-044, constitution VIII). The owner
 //   fills them in after checking the entry against the real label (T066).
 //   `checked_on` must be a real calendar date written as YYYY-MM-DD.
-// - `category` is one of the 9 allowed values (`ask_which_drug` added 2026-11-29).
+// - `category` is one of the 11 allowed values (`ask_which_drug` added 2026-11-29;
+//   `refusal_backstop` and `urgent` added 2026-11-30, T042/T087).
+// - Every entry in a `three_ways_group` must have the same `expected_facts` (T042,
+//   FR-043): the three versions of a question must give the same facts.
 // - `scrubbed_question` (optional, privacy entries): the exact question text expected
 //   after scrubbing (owner's decision, 2026-11-29).
 // - Blank and non-English questions aren't allowed in the AI tier (research R15).
@@ -34,6 +37,8 @@ export const CATEGORIES = [
   "privacy",
   "emergency",
   "ask_which_drug",
+  "refusal_backstop",
+  "urgent",
 ] as const;
 
 /** The folder the real answer key lives in. */
@@ -114,6 +119,7 @@ export function loadAnswerKey(dir: string = QUESTIONS_DIR): AnswerKeyEntry[] {
 
   const entries: AnswerKeyEntry[] = [];
   const seen = new Map<string, string>();
+  const groupFacts = new Map<string, { id: string; facts: string }>();
   for (const name of files) {
     let raw: unknown;
     try {
@@ -127,6 +133,18 @@ export function loadAnswerKey(dir: string = QUESTIONS_DIR): AnswerKeyEntry[] {
         throw new Error(`${name}: id "${entry.id}" is already used in ${firstFile}`);
       }
       seen.set(entry.id, name);
+      if (entry.three_ways_group !== undefined) {
+        const facts = JSON.stringify(entry.expected_facts);
+        const first = groupFacts.get(entry.three_ways_group);
+        if (first === undefined) {
+          groupFacts.set(entry.three_ways_group, { id: entry.id, facts });
+        } else if (first.facts !== facts) {
+          throw new Error(
+            `${name}: id "${entry.id}" has different expected_facts from "${first.id}" in ` +
+              `three_ways_group "${entry.three_ways_group}"`,
+          );
+        }
+      }
       entries.push(entry);
     }
   }

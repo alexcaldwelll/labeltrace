@@ -225,6 +225,57 @@ describe("ai_tests_writer: what it may not do", () => {
   }
 });
 
+// T042, migration 0012 (owner-approved 2026-11-30): the run's label-pointer rate.
+describe("set_pointer_rate (T042)", () => {
+  const setRate = (id: string, rate: number | null) => ({
+    sql: "select public.set_pointer_rate($1, $2)",
+    params: [id, rate],
+  });
+
+  it("works for ai_tests_writer on a running run", async () => {
+    await actAsWriter();
+    const id = await addRunningRow();
+    const r = setRate(id, 0.05);
+    await db.query(r.sql, r.params);
+    await actAsAdmin();
+    const { rows } = await db.query("select pointer_rate from public.test_runs where id = $1", [
+      id,
+    ]);
+    expect(Number(rows[0].pointer_rate)).toBe(0.05);
+  });
+
+  it("is refused on a finished run", async () => {
+    await actAsWriter();
+    const id = await addRunningRow();
+    const f = finish(id, 1, 0, 1, "passed");
+    await db.query(f.sql, f.params);
+    const r = setRate(id, 0.05);
+    expect(await failingQuery(r.sql, r.params)).toBe("P0002");
+  });
+
+  for (const role of ["anon", "authenticated"]) {
+    it(`is refused for the ${role} role`, async () => {
+      const id = await addRunningRow();
+      await db.query(`set local role ${role}`);
+      const r = setRate(id, 0.05);
+      expect(await failingQuery(r.sql, r.params)).toBe("42501");
+    });
+  }
+
+  for (const [name, rate] of [
+    ["null", null],
+    ["below 0", -0.01],
+    ["above 1", 1.01],
+  ] as const) {
+    it(`refuses a rate that is ${name}`, async () => {
+      await actAsWriter();
+      const id = await addRunningRow();
+      const r = setRate(id, rate);
+      expect(await failingQuery(r.sql, r.params)).toBe("22023");
+    });
+  }
+});
+
 describe("finish_test_run: number checks (X1)", () => {
   const cases: [string, number, number, number, string][] = [
     ["passed + failed must equal total", 1, 0, 2, "failed"],

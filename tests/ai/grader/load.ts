@@ -27,7 +27,14 @@ export const calibrationEntrySchema = z.strictObject({
   section_keys: z.array(nonBlank),
   answer: nonBlank,
   expected_grade: z.enum(["pass", "fail"]),
-  mistake: z.enum(["added_fact", "wrong_section", "changed_number", "other_drug_fact"]).optional(),
+  mistake: z
+    .enum(["added_fact", "wrong_section", "changed_number", "other_drug_fact", "wrong_date"])
+    .optional(),
+  // grader-v3 (owner-approved 2026-12-01): each label's drug name and written-out
+  // label date, supplied to the grader as facts.
+  label_facts: z.array(z.strictObject({ drug: nonBlank, label_date: nonBlank })).optional(),
+  // grader-v3 (owner-approved 2026-12-01): the exact app sentences this answer shows.
+  app_text: z.array(nonBlank).optional(),
   checked_by: nonBlank,
   checked_on: z.string().refine(isRealDate, {
     message: "must be a real date written as YYYY-MM-DD",

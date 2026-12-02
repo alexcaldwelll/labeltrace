@@ -165,6 +165,15 @@ describe("ai-gate part 2: grader flags (T062)", () => {
 });
 
 // Owner-approved extras (2026-11-29, T062 detail 4).
+// T042 (owner-approved 2026-11-30): the pointer rate never fails a PR; the report warns.
+describe("ai-gate: label-pointer rate (T042)", () => {
+  it("a PR run with pointer rate 0.10 still passes ai-gate", () => {
+    expect(gate(["src/lib/pipeline/ask.ts"], [run("passed", { pointer_rate: 0.1 })]).pass).toBe(
+      true,
+    );
+  });
+});
+
 describe("ai-gate part 2 (extras)", () => {
   const prompt = ["src/lib/prompts/grader-v1.ts"];
 

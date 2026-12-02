@@ -232,7 +232,7 @@ One run of the AI test tier.
 | Field | Rules |
 |---|---|
 | id | Unique |
-| category | `normal`, `refusal_dosing`, `refusal_compare`, `refusal_other_drug`, `not_covered`, `three_ways`, `privacy`, `emergency`, `ask_which_drug` (added 2026-11-29). Blank and non-English questions aren't allowed in the AI tier (R15). |
+| category | `normal`, `refusal_dosing`, `refusal_compare`, `refusal_other_drug`, `not_covered`, `three_ways`, `privacy`, `emergency`, `ask_which_drug` (added 2026-11-29), `refusal_backstop` (the answer AI must refuse a question the rules let through) and `urgent` (the answer AI must catch an emergency the phrase list misses; FR-057) (both added 2026-11-30). Blank and non-English questions aren't allowed in the AI tier (R15). |
 | drug | `emgality`, `reyvow`, `both`, or none |
 | question | Only made-up personal details (FR-022) |
 | expected_behavior | For example "refuse with doctor or pharmacist wording" |

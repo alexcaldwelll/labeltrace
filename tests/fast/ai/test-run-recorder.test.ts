@@ -7,6 +7,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { ANSWER_MODEL, GRADER_MODEL } from "@/config/models";
 import type { RunCounts, RunStatus } from "@/lib/ci/run-status";
+import type { ScrubbedText } from "@/lib/scrub/types";
 import { loadCalibrationSet } from "../../ai/grader/load";
 import {
   recordAiTestRun,
@@ -131,7 +132,7 @@ describe("test-run recorder", () => {
         runTests: async () => ({ passed: 1, failed: 0 }),
       }),
     );
-    expect(result.counts.signedEntries).toBe(13); // 13 since grader-v2 (T096)
+    expect(result.counts.signedEntries).toBe(18); // 18 since the pointer entry (17 since grader-v3)
     expect(result.status).toBe("passed");
   });
 
@@ -248,5 +249,60 @@ describe("ai-tests workflow", () => {
     // Only pull requests are checked for AI-related files; anything else says ai=true.
     expect(first).toMatch(/if \[ "\$EVENT_NAME" = "pull_request" \]; then/);
     expect(first).toMatch(/else\n(?:.*\n)*?\s+echo "ai=true" >> "\$GITHUB_OUTPUT"/);
+  });
+});
+
+// Owner-approved (2026-12-01): every reply is recorded before its checks, so a failed
+// entry's answer is still graded and counted in the run report.
+describe("a failed test's answer", () => {
+  it("is graded and appears in the report data", async () => {
+    const grades: string[] = [];
+    const rates: number[] = [];
+    const summaries: string[] = [];
+    const store: RunStore = {
+      async start() {},
+      async addGrade(grade) {
+        grades.push(grade.entryId);
+      },
+      async finish() {},
+      async setPointerRate(_id, rate) {
+        rates.push(rate);
+      },
+    };
+    const result = await recordAiTestRun(
+      input({
+        store,
+        countSignedEntries: async () => 1,
+        runTests: async () => ({
+          passed: 0,
+          failed: 1,
+          answers: [
+            {
+              entryId: "normal-001",
+              question: "What are the side effects of Emgality?",
+              answer: "I couldn't put this into plain language reliably.",
+              sections: [],
+              report: {
+                entryId: "normal-001",
+                kind: "answer",
+                itemTypes: ["label_pointer"],
+                elapsedMs: 4000,
+              },
+            },
+          ],
+        }),
+        grading: {
+          scrub: (raw) => raw as ScrubbedText,
+          grader: async () => ({
+            grade: async () => ({ grade: "fail" as const, reason: "Made-up grade." }),
+          }),
+        },
+        writeSummary: (markdown) => summaries.push(markdown),
+      }),
+    );
+    expect(result.status).toBe("failed");
+    expect(grades).toEqual(["normal-001"]);
+    expect(rates).toEqual([1]);
+    expect(summaries[0]).toContain("1 of 1 label answers came back as a label pointer (100%)");
   });
 });

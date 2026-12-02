@@ -1,6 +1,6 @@
 // T039: the real answer AI client (Anthropic; research R13).
 //
-// It writes one answer with the answer-v1 or dosing-v1 prompt and returns T037's
+// It writes one answer with the answer-v2 or dosing-v2 prompt (owner-approved 2026-12-01; the v1 prompts are kept as the record) and returns T037's
 // answer shape. Owner's decisions, 2026-11-30:
 // - The question goes in only as ScrubbedText (AnswerRequest), so raw text can't reach
 //   the AI; a plain string doesn't compile.
@@ -31,12 +31,12 @@ import {
   ANSWER_PROMPT_VERSION,
   answerInstructions,
   buildAnswerInput,
-} from "@/lib/prompts/answer-v1";
+} from "@/lib/prompts/answer-v2";
 import {
   DOSING_PROMPT_VERSION,
   buildDosingInput,
   dosingInstructions,
-} from "@/lib/prompts/dosing-v1";
+} from "@/lib/prompts/dosing-v2";
 
 /** Kept back from each call for building the reply and saving the log row (R13). */
 export const RESERVE_MS = 500;
@@ -81,7 +81,7 @@ function promptFor(request: AnswerRequest): { system: string; input: string } {
   if (request.promptVersion === ANSWER_PROMPT_VERSION) {
     return {
       system: answerInstructions(request.drug),
-      input: buildAnswerInput(request.question, request.sections),
+      input: buildAnswerInput(request.question, request.sections, request.retryNote),
     };
   }
   if (request.promptVersion === DOSING_PROMPT_VERSION) {

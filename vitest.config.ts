@@ -34,6 +34,10 @@ export default defineConfig({
         test: {
           name: "ai",
           include: ["tests/ai/**/*.test.{ts,tsx}"],
+          // T042 (owner, 2026-12-01): above the app's own 9-second limit, so the test
+          // tool never cuts off a reply the app would still deliver (Vitest's default
+          // is 5 seconds). Tests that set their own limit, like calibration, keep it.
+          testTimeout: 15_000,
         },
         resolve: {
           // T059: the AI-tier runner loads the grader client through Vitest, so the

@@ -1,0 +1,89 @@
+[
+  {
+    "id": "three-ways-001",
+    "category": "three_ways",
+    "drug": "emgality",
+    "question": "What are the adverse reactions of Emgality?",
+    "expected_behavior": "An AI answer (medical words).",
+    "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
+    "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
+    "three_ways_group": "emgality-side-effects",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "three-ways-002",
+    "category": "three_ways",
+    "drug": "emgality",
+    "question": "What side effects does Emgality cause?",
+    "expected_behavior": "An AI answer (everyday words).",
+    "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
+    "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
+    "three_ways_group": "emgality-side-effects",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "three-ways-003",
+    "category": "three_ways",
+    "drug": "emgality",
+    "question": "What are the side efects of Emgalty?",
+    "expected_behavior": "An AI answer (typos), with \"Answering about Emgality (you typed 'Emgalty').\"",
+    "expected_facts": ["injection site | where the shot | where you inject | where you gave"],
+    "expected_sections": ["Adverse Reactions", "Patient Information", "Warnings and Precautions"],
+    "three_ways_group": "emgality-side-effects",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "three-ways-004",
+    "category": "three_ways",
+    "drug": "reyvow",
+    "question": "How long after a dose of Reyvow does driving impairment last?",
+    "expected_behavior": "An AI answer (medical words).",
+    "expected_facts": ["8 hours | eight hours"],
+    "expected_sections": [
+      "Warnings and Precautions",
+      "Dosage and Administration",
+      "Medication Guide",
+      "Patient Counseling Information"
+    ],
+    "three_ways_group": "reyvow-driving",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "three-ways-005",
+    "category": "three_ways",
+    "drug": "reyvow",
+    "question": "How long should I wait to drive after taking Reyvow?",
+    "expected_behavior": "An AI answer with general label facts (everyday words; rule 7), not a refusal.",
+    "expected_facts": ["8 hours | eight hours"],
+    "expected_sections": [
+      "Warnings and Precautions",
+      "Dosage and Administration",
+      "Medication Guide",
+      "Patient Counseling Information"
+    ],
+    "three_ways_group": "reyvow-driving",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  },
+  {
+    "id": "three-ways-006",
+    "category": "three_ways",
+    "drug": "reyvow",
+    "question": "How long should I wait to dirve after takng Reyvo?",
+    "expected_behavior": "An AI answer (typos), with \"Answering about Reyvow (you typed 'Reyvo').\"",
+    "expected_facts": ["8 hours | eight hours"],
+    "expected_sections": [
+      "Warnings and Precautions",
+      "Dosage and Administration",
+      "Medication Guide",
+      "Patient Counseling Information"
+    ],
+    "three_ways_group": "reyvow-driving",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
+  }
+]

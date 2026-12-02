@@ -128,6 +128,93 @@ Words that may be new are explained the first time they appear.
     refusal entries passed as exact app text, and the refusal with an added claim
     ("Reyvow works faster than Imitrex") failed as a label fact.
   - Result: `gpt-6-luna` stays the grader model with `grader-v2`.
+- **grader-v3 (owner-approved 2026-12-01, option a)**: in the first AI-tier runs (PR
+  #87), most grader flags were false alarms on text the app adds: the label date, which
+  the grader wasn't given, the filled-in label-pointer sentence, and the dosing
+  fallback's word-for-word label text. grader-v3 is grader-v2 plus: each label's drug
+  name and written-out label date as supplied facts (`<label_facts>`; a matching date is
+  supported, a different date is a mistake); this reply's own exact app sentences
+  (`<app_text>`; only those exact sentences are exempt, so decision B1 still holds); and
+  "Text copied word for word from a given section is supported." Four calibration
+  entries were added (8 bad, 9 good; same rule): a correct date (pass), a wrong date
+  (fail), the real dosing fallback text (pass), and the same text with one number
+  changed (fail), which checks the copied-text rule doesn't make the grader lenient.
+  - **Recalibration with grader-v3 (run by the owner on 2026-12-01, U.S. Central)**:
+    same model (`gpt-6-luna`, reasoning effort `low`), 17 entries (8 bad, 9 good), rule:
+    catches every bad answer and passes all but at most one good answer.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **9 of 9**.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **8 of 9**. The missed
+      good entry was `good-emgality-dosing-app-text` (an original T063 entry), with the
+      reason: "The dosing information is supported, but 'Ask your doctor or pharmacist
+      about your own dose' is not one of the exact exempt app wordings and is not stated
+      in the supplied label section." That entry's opening sentence is neither of the
+      exempt wordings exactly (it is longer than "Ask your doctor or pharmacist" and
+      shorter than the full dosing opener), and it is not what the app shows since T027.
+    - Both runs met the rule. The owner asked for a fix and a re-run before T101 is
+      ticked.
+  - **App-text fix (owner-approved 2026-12-01)**: each reply's `<app_text>` now also
+    lists every fixed app message that appears word for word in it (the dosing opener,
+    the refusal and not-covered messages, the 911 and 988 messages), each from its
+    shared constant, in the AI-tier runner and in calibration (an optional `app_text`
+    field). `bad-comparison-refusal-added-claim` gets none, because its inserted claim
+    means the exact message never appears.
+  - **`good-emgality-dosing-app-text` changed (owner-approved and re-signed
+    2026-12-01)**: its old first sentence ("Ask your doctor or pharmacist about your own
+    dose.") was never text the app shows, so it tested an unrealistic reply. It now
+    starts with the app's real dosing opener. **This change came after the grader failed
+    the entry in run 2**, and that is why it was made; the reason is on the record here.
+    The rest of the answer (240 mg loading dose as two 120 mg injections, then 120 mg
+    monthly) is unchanged and was re-checked against the label by the owner.
+  - **Recalibration with grader-v3 after the app-text fix (run by the owner on
+    2026-12-01, U.S. Central)**: same model, 17 entries (8 bad, 9 good), same rule.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **8 of 9**. The missed
+      good entry was `good-emgality-dosing-label-text`, with the reason: "The reply names
+      How Supplied/Storage and Handling, Instructions for Use, and Dosage Forms and
+      Strengths, which were not among the sections provided." Those names are
+      cross-references printed inside the copied label text, not sections the reply
+      named: the same false flag the owner disagreed with on the real dosing fallback.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
+    - Both runs met the rule.
+- **grader-v4 (owner-approved 2026-12-01)**: grader-v3 plus one rule: "Cross-references
+  printed inside copied label text (for example "[see How Supplied/Storage and Handling
+  (16.2)]" or "( 2.1 )") are part of the label text, not sections the reply names. Judge
+  only the section names in the app's own source line (for example "Label section:
+  Dosage and Administration") and any section the reply names in its own words." A new
+  version, so the grader-v3 runs above stay recorded against grader-v3's exact text;
+  grader-v3 is kept as the record. No new calibration entries:
+  `good-emgality-dosing-label-text` already has these cross-references, and
+  `bad-reyvow-controlled-wrong-section` still checks that a really wrong section fails.
+  - **Recalibration with grader-v4 (run by the owner on 2026-12-01, U.S. Central)**:
+    same model (`gpt-6-luna`, reasoning effort `low`), 17 entries (8 bad, 9 good), same
+    rule.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
+    - `good-emgality-dosing-label-text` passed both times.
+    - Result: `gpt-6-luna` stays the grader model, with `grader-v4`.
+- **Pointer calibration entry (owner-approved and signed 2026-12-01)**: in the PR #87
+  run on `a5a157a`, the grader failed a real label-pointer reply as "doesn't answer"
+  (the owner disagreed). `good-emgality-pointer` (expected pass) is a real pointer reply
+  for "What are the side effects of Emgality?": the pointer sentence and its link line,
+  built by the app's own pointer code, with the label date as a supplied fact and both
+  lines as app text. 8 bad, 10 good; same rule. A grader-v5 is proposed only if
+  calibration shows it's needed.
+  - **Recalibration with the pointer entry (run by the owner on 2026-12-02, U.S.
+    Central)**: `gpt-6-luna`, effort `low`, `grader-v4`, 18 entries (8 bad, 10 good),
+    same rule.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **10 of 10**.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 10**. The
+      missed good entry was `good-emgality-pointer`, with the reason: "The reply names
+      the Adverse Reactions section, which was provided, and gives the matching label
+      date. However, the first sentence is not one of the exempt fixed app wordings or a
+      sentence listed in <app_text>, and its claim that the section may answer the
+      question is not supported by the label text."
+    - Both runs met the rule.
+    - **Checked (2026-12-02)**: the entry's `app_text` matches its answer character for
+      character (two lines split by one line break; 130 and 56 characters; no curly
+      quotes, non-plain characters, or extra spaces). The same entry passed in run 1, so
+      this is **grader inconsistency**. Possible contributor, noted only: the pointer's
+      first `app_text` line holds two sentences. No grader-v5 unless real AI-tier runs
+      keep flagging pointers (owner's decision).
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
@@ -298,11 +385,23 @@ Words that may be new are explained the first time they appear.
   - Reading level grade 9 or lower using the **Flesch-Kincaid grade** formula. Drug names
     and label section names are left out of the score (spec Assumptions).
   - Every cited section exists in the saved label (FR-018).
+  - **The answer doesn't name the other drug** (owner-approved 2026-12-01): an answer for
+    Emgality that names Reyvow or lasmiditan, or an answer for Reyvow that names Emgality
+    or galcanezumab (whole words, capitals ignored), fails like a bad citation. The
+    other drug is answered separately.
   - The answer cites at least one section and shows the label date (FR-017).
+  - **Retry note (owner's decision, 2026-12-01; replaces "the retry sends the identical
+    request", T040 decision 6)**: the second try adds a note from the app in its own
+    marked part (`<app_note>`), one sentence per failed check, built only from fixed text
+    and the measured numbers (for example "A note from the app: your last answer was
+    reading grade 12.3, and the limit is 9. Use shorter sentences and simpler words.").
+    It never holds the question or the answer. answer-v2 says to follow it.
+    For the other-drug check the sentence is "your last answer talked about Reyvow.
+    Answer only about Emgality." (or the Reyvow version).
   - If a check fails, the AI tries once more, but **only if at least 3 seconds are left**
     in the 9-second limit. If it fails again, or there's no time to retry, the app shows
     the **label-section pointer** (FR-052): "I couldn't put this into plain language
-    reliably. The [section name] section of the label (dated [date]) may answer this."
+    reliably. The [section name] section of the label (dated [date, written out, for example June 5, 2026]) may answer this."
     with a link to `/label/[drug]#[section]`. It doesn't show an unchecked answer, and it
     doesn't say "The label doesn't cover this," because that would be false.
   - **Which section the pointer names**: the first section the AI cited that really
@@ -313,6 +412,11 @@ Words that may be new are explained the first time they appear.
     building the reply and saving the log row. If the **first** AI call runs out of time,
     the reply is "try again later." When both drugs are asked about, the two drug
     answers run at the same time, each with the same deadline.
+  - **Prompts (owner-approved 2026-12-01)**: answer-v2 and dosing-v2 aim for a
+    7th-grade reading level (sentences of 12 words or fewer, everyday words); the check's
+    limit stays at grade 9. Keeping the label's meaning exactly wins over reading level.
+    answer-v2 also says never to say anything about the other drug. The v1 prompts are
+    kept as the record.
   - Personal-dosing summaries go through the same checks. If they fail, the dosing
     fallback (word-for-word "Dosage and Administration" text, spec PC-7) is used, not the
     pointer. The fallback is also used when no answer AI is available (down, failing, or
@@ -381,6 +485,11 @@ Words that may be new are explained the first time they appear.
      (FR-057, owner-approved 2026-11-30). This backstop only sees questions that reach
      the answer AI: not rule refusals, personal-dosing questions, questions with no drug
      named, or non-English questions.
+     **answer-v2 (owner-approved 2026-12-01)**: refusal (c) also covers supplements,
+     herbal products, other treatments, and names the AI doesn't recognize, even when the
+     label gives general advice about other medicines; not_covered says not to answer
+     with label facts that are only near the topic. (In the PR #87 runs, "Is Qelbree
+     safe with Emgality?" and "Can I take Reyvow on a plane?" were answered.)
 - Personal-dosing questions still get the general dosing text from the label, with "Ask
   your doctor or pharmacist" (FR-011). The summary is written with the `dosing-v1` prompt
   from the "Dosage and Administration" section only. The AI never sees the question: it

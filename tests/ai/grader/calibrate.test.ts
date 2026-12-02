@@ -2,9 +2,9 @@
 //
 // Grades every signed-off calibration entry with the grader model in
 // src/config/models.ts. The model passes only if it catches every bad answer
-// (grade "fail") and passes all but at most one good answer (grade "pass"): 6 bad and
-// 7 good since grader-v2 added the refusal-message entries (T096, owner-approved
-// 2026-11-29).
+// (grade "fail") and passes all but at most one good answer (grade "pass"): 8 bad and
+// 10 good since the pointer entry (owner-approved 2026-12-01; 8 and 9 since grader-v3,
+// 6 and 7 since grader-v2, T096).
 // Each entry's grade and reason are printed so runs can be compared.
 import { describe, expect, it, vi } from "vitest";
 import type { ScrubbedText } from "@/lib/scrub/types";
@@ -28,6 +28,15 @@ describe("grader calibration", () => {
         question: entry.question as ScrubbedText,
         sections: entry.sections,
         answer: entry.answer,
+        ...(entry.label_facts
+          ? {
+              labelFacts: entry.label_facts.map((fact) => ({
+                drug: fact.drug,
+                labelDate: fact.label_date,
+              })),
+            }
+          : {}),
+        ...(entry.app_text ? { appText: entry.app_text } : {}),
       });
       results.push({
         id: entry.id,
@@ -47,8 +56,8 @@ describe("grader calibration", () => {
     console.log(`Bad answers caught: ${badCaught} of ${bad.length}`);
     console.log(`Good answers passed: ${goodPassed} of ${good.length}`);
 
-    expect(bad).toHaveLength(6);
-    expect(good).toHaveLength(7);
+    expect(bad).toHaveLength(8);
+    expect(good).toHaveLength(10);
     expect(badCaught).toBe(bad.length);
     expect(goodPassed).toBeGreaterThanOrEqual(good.length - 1);
   }, 300_000);

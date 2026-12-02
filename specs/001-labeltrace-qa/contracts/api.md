@@ -63,7 +63,7 @@ with no time left to retry.
 {
   "drug": "emgality",
   "type": "label_pointer",
-  "text": "I couldn't put this into plain language reliably. The Adverse Reactions section of the label (dated 2024-01-01) may answer this.",
+  "text": "I couldn't put this into plain language reliably. The Adverse Reactions section of the label (dated January 1, 2024) may answer this.",
   "sections": ["Adverse Reactions"],
   "label_date": "2024-01-01",
   "link": "/label/emgality#adverse_reactions"

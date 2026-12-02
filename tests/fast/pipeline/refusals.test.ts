@@ -4,7 +4,12 @@ import { describe, expect, it, vi } from "vitest";
 import type { GetLabel } from "@/lib/emergency/respond";
 import type { CurrentLabel } from "@/lib/labels/store";
 import { ask, TRY_AGAIN_TEXT } from "@/lib/pipeline/ask";
-import { buildDosingInput, DOSING_PROMPT_VERSION, DOSING_REQUEST } from "@/lib/prompts/dosing-v1";
+import {
+  buildDosingInput,
+  DOSING_PROMPT_VERSION,
+  DOSING_REQUEST,
+  dosingInstructions,
+} from "@/lib/prompts/dosing-v2";
 import {
   ASK_DOCTOR,
   dosingLead,
@@ -94,12 +99,12 @@ describe("personal dosing", () => {
       sections: ["Dosage and Administration"],
       label_date: "2026-06-05",
       dosing_source: "ai_summary",
-      prompt_version: "dosing-v1",
+      prompt_version: "dosing-v2",
       disclaimer: "LabelTrace is an AI, not a doctor.",
     });
   });
 
-  it("uses the dosing-v1 prompt, and the reply carries prompt_version = dosing-v1", async () => {
+  it("uses the dosing-v2 prompt, and the reply carries prompt_version = dosing-v2", async () => {
     const ai = fakeAI();
     const reply = await ask("How much Emgality should I take? I weigh 200 pounds", {
       getLabel,
@@ -107,7 +112,7 @@ describe("personal dosing", () => {
     });
     expect(ai.calls).toHaveLength(1);
     expect(ai.calls[0]!.promptVersion).toBe(DOSING_PROMPT_VERSION);
-    expect(reply).toMatchObject({ prompt_version: "dosing-v1" });
+    expect(reply).toMatchObject({ prompt_version: "dosing-v2" });
   });
 });
 
@@ -150,9 +155,17 @@ describe("personal dosing: owner-approved extra tests", () => {
   });
 });
 
-describe("dosing-v1.ts", () => {
+describe("dosing-v2.ts", () => {
   it("exports its version id", () => {
-    expect(DOSING_PROMPT_VERSION).toBe("dosing-v1");
+    expect(DOSING_PROMPT_VERSION).toBe("dosing-v2");
+  });
+
+  // Owner-approved 2026-12-01: the new rules are in the instructions.
+  it("holds the grade-7 aim, the keep-the-meaning rule, and the conflict sentence", () => {
+    const text = dosingInstructions("Emgality");
+    expect(text).toContain("Aim for a 7th-grade reading level: sentences of 12 words or fewer");
+    expect(text).toContain("Keep the label's meaning exactly");
+    expect(text).toContain("Keeping the label's meaning matters more than reading level.");
   });
 });
 
@@ -197,7 +210,7 @@ describe("dosing fallback (T028)", () => {
 
   it("dosing_source is ai_summary when the summary is shown", async () => {
     const reply = await ask("How much Emgality should I take?", { getLabel, answerAI: fakeAI() });
-    expect(reply).toMatchObject({ dosing_source: "ai_summary", prompt_version: "dosing-v1" });
+    expect(reply).toMatchObject({ dosing_source: "ai_summary", prompt_version: "dosing-v2" });
   });
 });
 

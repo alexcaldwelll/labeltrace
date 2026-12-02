@@ -16,10 +16,16 @@ export type AnswerRequest = {
   drug: Drug;
   /** The label sections the answer must come from (FR-002). */
   sections: readonly LabelSection[];
-  /** Which prompt to use, like "answer-v1" or "dosing-v1". */
+  /** Which prompt to use, like "answer-v2" or "dosing-v2". */
   promptVersion: string;
   /** When the reply must be done, in milliseconds since 1970 (research R13). */
   deadline: number;
+  /**
+   * 2A (owner-approved 2026-12-01): on a retry only, the app's note about the failed
+   * checks, built from fixed text and numbers by retryNote() (answer-v2). Never holds
+   * the question or the answer.
+   */
+  retryNote?: string;
 };
 
 /** What the answer AI says back. */
@@ -59,6 +65,13 @@ export type GradeRequest = {
   sections: readonly LabelSection[];
   /** The answer being graded. */
   answer: string;
+  /**
+   * grader-v3 (owner-approved 2026-12-01): each label's drug name and label date,
+   * written out ("June 5, 2026"), so the grader can check the date the page shows.
+   */
+  labelFacts?: { drug: string; labelDate: string }[];
+  /** grader-v3: this reply's own app sentences, exactly as shown. Only these are exempt. */
+  appText?: string[];
 };
 
 /** What the grader AI says back. */

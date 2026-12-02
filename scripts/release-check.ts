@@ -7,6 +7,8 @@
 //      src/config/models.ts at that commit (the same run check as ai-gate), and every
 //      grader flag from all of its runs must have an owner decision (T062). It reads
 //      results with the read-only AI_GATE_DATABASE_URL login.
+//   4. T042: every such passing run needs a saved label-pointer rate, and the highest
+//      one must be 5% or less (decideRelease).
 //
 // Publishing to Netlify is T074b (release milestone); for now a passing check
 // publishes nothing.
@@ -40,7 +42,7 @@ async function readRuns(databaseUrl: string, sha: string): Promise<TestRun[]> {
     // T062: each run's grader flags with no owner decision yet. ai_gate_reader may read
     // only the columns this needs (migration 0008).
     const { rows } = await client.query<TestRun>(
-      `select r.status, r.answer_model, r.grader_model,
+      `select r.status, r.answer_model, r.grader_model, r.pointer_rate,
               (select count(*)::int from public.grader_results g
                 where g.test_run_id = r.id and g.needs_owner_decision
                   and not exists (select 1 from public.owner_flag_decisions d
@@ -53,7 +55,14 @@ async function readRuns(databaseUrl: string, sha: string): Promise<TestRun[]> {
     if (rows.some((row) => !Number.isInteger(row.undecided_flags))) {
       throw new Error("Couldn't count the undecided grader flags for this commit");
     }
-    return rows;
+    // Postgres sends numeric values as text; turn the pointer rate into a number.
+    return rows.map((row) => ({
+      ...row,
+      pointer_rate:
+        row.pointer_rate === null || row.pointer_rate === undefined
+          ? null
+          : Number(row.pointer_rate),
+    }));
   } finally {
     await client.end();
   }

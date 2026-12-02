@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { AnswerRequest } from "@/lib/ai/types";
 import { serverLog } from "@/lib/log/server-log";
-import { answerInstructions, buildAnswerInput } from "@/lib/prompts/answer-v1";
-import { buildDosingInput, DOSING_REQUEST, dosingInstructions } from "@/lib/prompts/dosing-v1";
+import { answerInstructions, buildAnswerInput } from "@/lib/prompts/answer-v2";
+import { buildDosingInput, DOSING_REQUEST, dosingInstructions } from "@/lib/prompts/dosing-v2";
 import { appText, type ScrubbedText } from "@/lib/scrub/types";
 
 // The fake SDK: records each request and its options, and replies as `next` says.
@@ -54,7 +54,7 @@ function request(overrides: Partial<AnswerRequest> = {}): AnswerRequest {
     question: QUESTION,
     drug: "emgality",
     sections: [SECTION],
-    promptVersion: "answer-v1",
+    promptVersion: "answer-v2",
     deadline: Date.now() + 8000,
     ...overrides,
   };
@@ -131,7 +131,7 @@ describe("the task's tests", () => {
         question: "Hi, I'm Jane Doe. Does Emgality cause injection site pain?",
         drug: "emgality",
         sections: [SECTION],
-        promptVersion: "answer-v1",
+        promptVersion: "answer-v2",
         deadline: Date.now() + 8000,
       });
     expect(typeof call).toBe("function");
@@ -205,7 +205,7 @@ describe("extra tests (owner-approved 2026-11-30)", () => {
       { role: "user", content: buildAnswerInput(QUESTION, [SECTION]) },
     ]);
 
-    await client.answer(request({ question: appText(DOSING_REQUEST), promptVersion: "dosing-v1" }));
+    await client.answer(request({ question: appText(DOSING_REQUEST), promptVersion: "dosing-v2" }));
     expect(calls[1]!.body.system).toBe(dosingInstructions("Emgality"));
     expect(calls[1]!.body.messages).toEqual([{ role: "user", content: buildDosingInput(SECTION) }]);
   });

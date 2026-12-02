@@ -2,7 +2,7 @@
 //
 // - Comparison, other drug, and which drug: fixed text from this file. No AI call.
 // - Personal dosing: "Ask your doctor or pharmacist" plus a summary of the label's
-//   "Dosage and Administration" section, written by the answer AI with the dosing-v1
+//   "Dosage and Administration" section, written by the answer AI with the dosing-v2
 //   prompt from that section only. The AI gets a fixed app sentence, never the
 //   question (decision 3A).
 //
@@ -20,7 +20,7 @@ import { checkDosingNumbers } from "@/lib/checks/dosing-numbers";
 import { passesReadingLevel } from "@/lib/checks/reading-level";
 import { passesWordCount } from "@/lib/checks/word-count";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
-import { DOSING_PROMPT_VERSION, DOSING_REQUEST, DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v1";
+import { DOSING_PROMPT_VERSION, DOSING_REQUEST, DOSING_SECTION_KEY } from "@/lib/prompts/dosing-v2";
 import { appText, type ScrubbedText } from "@/lib/scrub/types";
 import { applyRefusalRules } from "./rules";
 

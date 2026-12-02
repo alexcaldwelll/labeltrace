@@ -111,7 +111,7 @@ describe("US5 scenario 1", () => {
   it("the answer AI's input holds [NAME], [EMAIL], [PHONE] and none of the raw details", async () => {
     const ai = new FakeAnswerClient();
     await ask(SCENARIO_1, { getLabel, answerAI: ai });
-    const answerCalls = ai.calls.filter((call) => call.promptVersion === "answer-v1");
+    const answerCalls = ai.calls.filter((call) => call.promptVersion === "answer-v2");
     expect(answerCalls).toHaveLength(1);
     const input = JSON.stringify(answerCalls[0]);
     for (const mask of ["[NAME]", "[EMAIL]", "[PHONE]"]) expect(input).toContain(mask);
