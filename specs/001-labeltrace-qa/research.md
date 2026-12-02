@@ -361,6 +361,10 @@ Words that may be new are explained the first time they appear.
   - Reading level grade 9 or lower using the **Flesch-Kincaid grade** formula. Drug names
     and label section names are left out of the score (spec Assumptions).
   - Every cited section exists in the saved label (FR-018).
+  - **The answer doesn't name the other drug** (owner-approved 2026-12-01): an answer for
+    Emgality that names Reyvow or lasmiditan, or an answer for Reyvow that names Emgality
+    or galcanezumab (whole words, capitals ignored), fails like a bad citation. The
+    other drug is answered separately.
   - The answer cites at least one section and shows the label date (FR-017).
   - **Retry note (owner's decision, 2026-12-01; replaces "the retry sends the identical
     request", T040 decision 6)**: the second try adds a note from the app in its own
@@ -368,6 +372,8 @@ Words that may be new are explained the first time they appear.
     and the measured numbers (for example "A note from the app: your last answer was
     reading grade 12.3, and the limit is 9. Use shorter sentences and simpler words.").
     It never holds the question or the answer. answer-v2 says to follow it.
+    For the other-drug check the sentence is "your last answer talked about Reyvow.
+    Answer only about Emgality." (or the Reyvow version).
   - If a check fails, the AI tries once more, but **only if at least 3 seconds are left**
     in the 9-second limit. If it fails again, or there's no time to retry, the app shows
     the **label-section pointer** (FR-052): "I couldn't put this into plain language

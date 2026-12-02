@@ -38,6 +38,11 @@ export type FailedChecks = {
   wordCount?: number;
   /** True when the answer named a section that wasn't given. */
   unknownSection?: boolean;
+  /**
+   * Set when the answer named the other drug (owner-approved 2026-12-01): which drug it
+   * talked about, and which drug it should answer about (display names).
+   */
+  otherDrug?: { named: string; answering: string };
 };
 
 /**
@@ -54,6 +59,11 @@ export function retryNote(failed: FailedChecks): string | undefined {
   if (failed.wordCount !== undefined) {
     notes.push(
       `your last answer was ${failed.wordCount} words, and the limit is ${ANSWER_MAX_WORDS}. Use fewer words.`,
+    );
+  }
+  if (failed.otherDrug) {
+    notes.push(
+      `your last answer talked about ${failed.otherDrug.named}. Answer only about ${failed.otherDrug.answering}.`,
     );
   }
   if (failed.unknownSection) {

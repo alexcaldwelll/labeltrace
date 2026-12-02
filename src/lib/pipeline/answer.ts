@@ -6,7 +6,8 @@
 //      2026-11-30).
 //   7. Answer checks: 120 words or fewer, reading grade 9 or lower, and every cited
 //      section exists in the saved label, with at least one cited (T044's check, folded
-//      in here by the owner's decision 1, 2026-11-30). On a fail, one retry, only if at
+//      in here by the owner's decision 1, 2026-11-30), and the answer doesn't name the
+//      other drug (proposal 6, owner-approved 2026-12-01). On a fail, one retry, only if at
 //      least 3 seconds are left. The retry adds the app's note about the failed checks
 //      (2A, owner-approved 2026-12-01; research R13): fixed text and numbers only.
 // What one try can lead to:
@@ -112,13 +113,33 @@ function citedSections(reply: AnswerReply, label: CurrentLabel): LabelSection[] 
   return found;
 }
 
-/** 2A: what a failed answer measured, for the retry note (numbers only). */
+/** Display names, and every name of the OTHER drug (brand and generic), per drug. */
+const DRUG_DISPLAY: Readonly<Record<Drug, string>> = { emgality: "Emgality", reyvow: "Reyvow" };
+const OTHER_DRUG_WORDS: Readonly<Record<Drug, RegExp>> = {
+  emgality: /\b(?:reyvow|lasmiditan)\b/i,
+  reyvow: /\b(?:emgality|galcanezumab)\b/i,
+};
+
+/**
+ * Proposal 6 (owner-approved 2026-12-01): does an answer for `drug` name the other drug
+ * (brand or generic, whole words, capitals ignored)? If so it fails the checks, like a
+ * bad citation: the other drug is answered separately.
+ */
+export function namesOtherDrug(text: string, drug: Drug): boolean {
+  return OTHER_DRUG_WORDS[drug].test(text);
+}
+
+/** 2A: what a failed answer measured, for the retry note (numbers and names only). */
 function failedChecks(reply: AnswerReply, label: CurrentLabel): FailedChecks {
   const text = reply.answer.trim();
   const failed: FailedChecks = {};
   if (!passesReadingLevel(text)) failed.readingGrade = readingGrade(text);
   if (!passesWordCount(text)) failed.wordCount = countWords(text);
   if (citedSections(reply, label).length < reply.sectionsUsed.length) failed.unknownSection = true;
+  if (namesOtherDrug(text, label.drug)) {
+    const other: Drug = label.drug === "emgality" ? "reyvow" : "emgality";
+    failed.otherDrug = { named: DRUG_DISPLAY[other], answering: DRUG_DISPLAY[label.drug] };
+  }
   return failed;
 }
 
@@ -126,6 +147,7 @@ function failedChecks(reply: AnswerReply, label: CurrentLabel): FailedChecks {
 function passesChecks(reply: AnswerReply, label: CurrentLabel): boolean {
   const text = reply.answer.trim();
   if (text === "" || !passesWordCount(text) || !passesReadingLevel(text)) return false;
+  if (namesOtherDrug(text, label.drug)) return false;
   return (
     reply.sectionsUsed.length > 0 &&
     citedSections(reply, label).length === reply.sectionsUsed.length

@@ -89,6 +89,13 @@ describe("the retry note (answer-v2)", () => {
       "A note from the app: your last answer was reading grade 10.0, and the limit is 9. Use shorter sentences and simpler words. Your last answer was 125 words, and the limit is 120. Use fewer words.",
     );
     expect(retryNote({})).toBeUndefined();
+    // Proposal 6 (owner-approved 2026-12-01).
+    expect(retryNote({ otherDrug: { named: "Reyvow", answering: "Emgality" } })).toBe(
+      "A note from the app: your last answer talked about Reyvow. Answer only about Emgality.",
+    );
+    expect(retryNote({ otherDrug: { named: "Emgality", answering: "Reyvow" } })).toBe(
+      "A note from the app: your last answer talked about Emgality. Answer only about Reyvow.",
+    );
   });
 
   it("goes in its own <app_note> part, and marker-like text can't fake or end it", () => {

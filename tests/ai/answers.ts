@@ -16,6 +16,7 @@ import { checkDosingNumbers } from "@/lib/checks/dosing-numbers";
 import { MAX_READING_GRADE, readingGrade } from "@/lib/checks/reading-level";
 import { countWords } from "@/lib/checks/word-count";
 import { ANSWER_MAX_WORDS } from "@/lib/prompts/answer-v1";
+import { namesOtherDrug } from "@/lib/pipeline/answer";
 import { editDistance } from "@/lib/text/match";
 
 import type { ReplyRecord } from "@/lib/ci/run-report";
@@ -102,7 +103,7 @@ export function gradeWithDrugNamesAsOneSyllable(answer: string): number {
 /** One line per answer AI try for a label-pointer item. */
 export function pointerDiagnostics(
   entryId: string,
-  drug: string,
+  drug: "emgality" | "reyvow",
   calls: readonly SeenCall[],
   realNames: readonly string[],
 ): string[] {
@@ -114,7 +115,8 @@ export function pointerDiagnostics(
     const cited = call.reply.sectionsUsed;
     return (
       `${start}${measured(call.reply.answer)}; grade if drug names count as 1 syllable: ` +
-      `${gradeWithDrugNamesAsOneSyllable(call.reply.answer).toFixed(1)}; cited ` +
+      `${gradeWithDrugNamesAsOneSyllable(call.reply.answer).toFixed(1)}; ` +
+      `names the other drug ${namesOtherDrug(call.reply.answer, drug) ? "FAILED" : "ok"}; cited ` +
       (cited.length === 0
         ? "nothing (FAILED)"
         : cited.map((name) => citedVsReal(name, realNames)).join(", "))

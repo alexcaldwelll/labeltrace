@@ -345,3 +345,59 @@ describe("retry note (2A)", () => {
     }
   });
 });
+
+// Proposal 6 (owner-approved 2026-12-01): an answer for one drug that names the other
+// drug (brand or generic) fails the checks, like a bad citation.
+describe("the other-drug check", () => {
+  const NAMES_REYVOW = "The label says pain where the shot goes in is common. Reyvow is different.";
+
+  it("an Emgality answer naming Reyvow, then a clean one → the clean one, and the retry carries the note", async () => {
+    const { reply, ai } = await run(
+      QUESTION,
+      scripted([{ reply: normal(NAMES_REYVOW) }, { reply: normal(GOOD) }]),
+    );
+    expect(items(reply)[0]).toMatchObject({ type: "ai", text: GOOD });
+    expect(answerCalls(ai)[1]!.retryNote).toBe(
+      "A note from the app: your last answer talked about Reyvow. Answer only about Emgality.",
+    );
+  });
+
+  it("it names Reyvow twice → a label pointer", async () => {
+    const { reply } = await run(QUESTION, scripted([{ reply: normal(NAMES_REYVOW) }]));
+    expect(items(reply)[0]).toMatchObject({ type: "label_pointer" });
+  });
+
+  it("a Reyvow answer naming galcanezumab fails too (the generic name counts)", async () => {
+    const { reply, ai } = await run(
+      "Does Reyvow cause injection site pain?",
+      scripted([
+        { reply: normal("Pain is common. Galcanezumab is another medicine.") },
+        { reply: normal(GOOD) },
+      ]),
+    );
+    expect(items(reply)[0]).toMatchObject({ drug: "reyvow", type: "ai", text: GOOD });
+    expect(answerCalls(ai)[1]!.retryNote).toBe(
+      "A note from the app: your last answer talked about Emgality. Answer only about Reyvow.",
+    );
+  });
+
+  it("an answer that names only its own drug passes", async () => {
+    const { reply, ai } = await run(
+      QUESTION,
+      scripted([{ reply: normal("Emgality can cause pain where the shot goes in.") }]),
+    );
+    expect(items(reply)[0]).toMatchObject({ type: "ai" });
+    expect(answerCalls(ai)).toHaveLength(1);
+  });
+
+  it("both drugs: each item names only its own drug, or it becomes a pointer", async () => {
+    const ai = new FakeAnswerClient((request) =>
+      request.drug === "emgality" ? normal(NAMES_REYVOW) : normal(GOOD),
+    );
+    const { reply } = await run("Does Emgality or Reyvow cause injection site pain?", ai);
+    expect(items(reply).map((item) => [item.drug, item.type])).toEqual([
+      ["emgality", "label_pointer"],
+      ["reyvow", "ai"],
+    ]);
+  });
+});

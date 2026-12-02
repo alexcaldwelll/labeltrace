@@ -430,7 +430,7 @@ seconds.
   - Owner's decisions (2026-11-30): the SDK's own retries are off; thinking stays on with effort `low`; Claude's own safety refusal (`stop_reason: "refusal"`) is returned as `urgent` with group `both` and source `ai_safety_refusal` (contracts/emergency-rules.md section 9).
 - [X] T040 [US3] Add the normal answer path to `src/lib/pipeline/ask.ts` (research R13, FR-052, FR-053):
   - A **9-second limit** for the whole reply, starting when the request arrives.
-  - Section search → answer AI → word-count and reading-level checks.
+  - Section search → answer AI → word-count, reading-level, citation, and other-drug checks (the other-drug check: owner-approved 2026-12-01; an answer for one drug that names the other drug, brand or generic, fails like a bad citation).
   - An answer the AI marks `not_covered` or `refusal` goes through T029's `replyForAnswerType()` (`src/lib/pipeline/answer-type.ts`), moved here from T029 (owner's decision 1A, 2026-11-26).
   - **One retry only if at least 3 seconds are left.** The retry adds the app's note about the failed checks (owner, 2026-12-01; replaces decision 6, "the retry sends the identical request"; research R13).
   - If the checks fail twice, or fail once with no time to retry → **label pointer**: "I couldn't put this into plain language reliably. The [section name] section of the label (dated [date, written out, for example June 5, 2026]) may answer this." (owner's wording, 2026-11-30) with `link: /label/[drug]#[field_key]`. The section is the first one the AI cited that exists in the saved label, else the top section from the search. **Never** "The label doesn't cover this" here.
@@ -494,6 +494,7 @@ the saved label and shows the label date.
 - [ ] T043 [US4] Create `src/lib/checks/citations.ts`: every cited section exists (present and not empty) in the saved label for that drug (FR-018); at least one section is cited and `label_date` is present (FR-017).
   - Tests: `tests/fast/checks/citations.test.ts`: real section passes; made-up section fails; no section fails; missing date fails; a section that exists only in the *other* drug's label fails.
 - [ ] T044 [US4] ~~Add the citation check to the answer checks~~ (**built in T040**, owner's decision 1, 2026-11-30: every cited section must exist in the saved label, with at least one cited, under the same retry and label-pointer rules). Every `answers` item and every dosing refusal carries `sections[]` and `label_date`.
+  - The answer checks also include the other-drug check (owner-approved 2026-12-01; built on PR #87): same retry and label-pointer rules.
   - Tests: extend `tests/fast/pipeline/answer.test.ts`: every normal answer has at least 1 real section and a date; fake AI citing a made-up section twice → `label_pointer` naming the top search section (not "not covered").
   - Runs alongside: T045. Needs: T040, T043.
 - [ ] T045 [P] [US4] ~~Show section names and label date in `src/components/AnswerReply.tsx`~~ (**built in T041**, owner's decision A, 2026-11-30: constitution III needs every answer to show its section and label date as soon as answers appear). In `tests/ai/answers.test.ts`, check that `expected_sections` are cited and that every cited section exists.

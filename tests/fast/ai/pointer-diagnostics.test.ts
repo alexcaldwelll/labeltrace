@@ -88,3 +88,32 @@ describe("T102 diagnostic", () => {
     expect(gradeWithDrugNamesAsOneSyllable(plain)).toBe(readingGrade(plain));
   });
 });
+
+// Proposal 6 (owner-approved 2026-12-01): the pointer line shows the other-drug check.
+describe("other-drug check in the pointer line", () => {
+  it("shows FAILED when the answer names the other drug, ok when it doesn't", () => {
+    const [failed, passed] = pointerDiagnostics(
+      "normal-001",
+      "emgality",
+      [
+        {
+          reply: {
+            answer: "Reyvow is different.",
+            sectionsUsed: ["Adverse Reactions"],
+            answerType: "normal",
+          },
+        },
+        {
+          reply: {
+            answer: "Emgality is a shot.",
+            sectionsUsed: ["Adverse Reactions"],
+            answerType: "normal",
+          },
+        },
+      ],
+      ["Adverse Reactions"],
+    );
+    expect(failed).toContain("names the other drug FAILED");
+    expect(passed).toContain("names the other drug ok");
+  });
+});
