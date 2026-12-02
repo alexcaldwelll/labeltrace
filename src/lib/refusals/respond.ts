@@ -81,6 +81,12 @@ export interface RefusalDeps {
    * Without one, the summary gets its own 8 seconds.
    */
   deadline?: number;
+  /**
+   * T091 option (c+): name-and-brand words found before scrubbing. Used only for the
+   * refusal decision; never stored, logged, or returned (a refusal records only its
+   * category).
+   */
+  nameBrandWords?: ReadonlySet<string>;
 }
 
 /** Step 4: applies the refusal rules and builds the reply. Takes only scrubbed text (step 3). */
@@ -88,7 +94,7 @@ export async function buildRefusalReply(
   question: ScrubbedText,
   deps: RefusalDeps,
 ): Promise<RefusalOutcome> {
-  const result = applyRefusalRules(question);
+  const result = applyRefusalRules(question, deps.nameBrandWords);
   switch (result.kind) {
     case "comparison":
       return {

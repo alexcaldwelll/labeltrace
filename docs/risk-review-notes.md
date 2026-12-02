@@ -27,7 +27,9 @@ review should weigh.
   (research R20) count labels, so very common brands like Zoloft, Lexapro, and Xanax
   weren't in the top 1,000. A hand-reviewed list of common brands, each confirmed in
   openFDA, closes part of the gap; any other brand relies on the AI backstop. A fuller
-  source is follow-up task T091.
+  source is follow-up task T091. **Update (T091, 2026-12-01)**: the list now includes
+  every FDA-approved product name in Drugs@FDA (7,546 words). Supplements and herbal
+  products (butterbur, melatonin) still rely on the AI backstop.
 - **A backstop entry failed: the AI answered a question about another medicine
   (2026-12-01).** In the AI-tier run on PR #87 (commit `e484141`, run
   `4d69146a-9d17-42d0-a800-4978efb97d15`), "Is Qelbree safe with Emgality?"
@@ -45,13 +47,18 @@ review should weigh.
   depend on the AI.** The full FDA drug-name list (T091) is done before #87 merges, so
   real medicine names are refused by the rules first; refusals-011 and 012 then move to
   `refusal_other_drug`, and refusals-013 to 015 stay as the AI backstop tests.
-- **A person named Allegra won't be masked by the scrubber.** "Allegra" is a drug name
-  (the allergy brand) on the other-drug list, and drug names are known words, so the
-  scrubber (T032) won't turn it into `[NAME]`. A question that uses it also gets the
-  other-drug refusal.
-- **Five more common first names are also drug names: Amara, Caine, Naja, Senna, and
-  Tula.** Each is on the other-drug list and on the common first-name list (R22), so,
-  like Allegra, the scrubber won't mask them as names.
+- **Many more short drug names (T091, 2026-12-01).** 2,690 of the words the full FDA
+  list added have 7 letters or fewer, where the typo rules already slip (the "Botx"
+  problem) and where a misspelled everyday word is likelier to match a drug name. No
+  new false alarm showed in the 145 existing test questions, but real questions are more
+  varied.
+- **25 common first names are also drug names (updated T091, 2026-12-01).** For
+  example Allegra, Amara, Senna, Yasmin, Skyla, Camila, Hailey, Theo (owner's option
+  (c+)): they are now masked as names, so they never reach logs or the AI, and a
+  question that names one as a medicine is still refused (found before scrubbing, exact
+  words only). Accepted cost: "My daughter Hailey takes Emgality…" is refused as other
+  drug; names in "I'm Kyra." or "Thanks, Theo" are not counted. A misspelled brand
+  ("Yasmine") isn't caught by this check and relies on the AI backstop.
 
 - **The word-for-word dosing fallback is long and hard to read.** When a dosing summary
   fails the number check (T028), the whole "Dosage and Administration" section is shown.

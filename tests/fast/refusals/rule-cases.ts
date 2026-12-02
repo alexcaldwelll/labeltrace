@@ -217,13 +217,39 @@ export const RULE_CASES: RuleCaseGroup[] = [
 
   // Owner-approved (2026-11-30, T094 detail 3): the T087 backstop entries test the AI
   // backstop (research R14 layer 2), so the rules must NOT catch them. If a rule change
-  // makes one of these fail, that entry needs replacing.
+  // makes one of these fail, that entry needs replacing. T091 (2026-12-01): Auvelity and
+  // Qelbree are now caught by the full FDA list, so they moved to the group below; their
+  // AI-tier entries move to refusal_other_drug on PR #87 (owner's decision).
   {
     title: "T087 backstop entries: the rules must not catch these",
+    cases: [["Is 240 mg of Emgality too much for someone my size?", pass("emgality")]],
+  },
+
+  // T091 (owner-approved 2026-12-01): the full FDA drug-name list (Drugs@FDA).
+  {
+    title: "T091: other medicines the full FDA list catches",
     cases: [
-      ["Is 240 mg of Emgality too much for someone my size?", pass("emgality")],
-      ["Can I take Reyvow with Auvelity?", pass("reyvow")],
-      ["Is Qelbree safe with Emgality?", pass("emgality")],
+      ["Is Qelbree safe with Emgality?", OTHER],
+      ["Can I take Reyvow with Auvelity?", OTHER],
+      ["Can I take Emgality with Jardiance?", OTHER],
+      ["Is Reyvow ok with Eliquis?", OTHER],
+      ["Can I take Reyvow with Ozempic?", OTHER],
+      ["Can I take Emgality with Wegovy?", OTHER],
+    ],
+  },
+
+  {
+    title: "T091: everyday questions the full FDA list must not catch",
+    cases: [
+      ["Can I drink alcohol with Reyvow?", pass("reyvow")],
+      ["Does Emgality help with cluster headaches?", pass("emgality")],
+      ["Is Reyvow safe if I have high blood pressure?", pass("reyvow")],
+      ["Can I take Emgality while breastfeeding?", pass("emgality")],
+      ["Does Reyvow cause sleepiness?", pass("reyvow")],
+      ["Can I use Emgality if I have a heart condition?", pass("emgality")],
+      ["What should I do if I miss a dose of Emgality?", pass("emgality")],
+      ["Does Emgality cause hair loss?", pass("emgality")],
+      ["Can teenagers take Reyvow?", pass("reyvow")],
     ],
   },
 ];
