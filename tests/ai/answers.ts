@@ -87,6 +87,18 @@ function measured(answer: string): string {
   );
 }
 
+/**
+ * T102 diagnostic (owner-approved 2026-12-01): the reading grade if our drug names
+ * counted as 1-syllable words, instead of being left out of the score. Each name is
+ * swapped for "drug" (1 syllable) before scoring. Numbers only; the check itself is
+ * unchanged.
+ */
+export function gradeWithDrugNamesAsOneSyllable(answer: string): number {
+  return readingGrade(
+    answer.replace(/\b(?:galcanezumab-gnlm|galcanezumab|lasmiditan|emgality|reyvow)\b/gi, "drug"),
+  );
+}
+
 /** One line per answer AI try for a label-pointer item. */
 export function pointerDiagnostics(
   entryId: string,
@@ -101,7 +113,8 @@ export function pointerDiagnostics(
       return `${start}the AI returned ${call.reply.answerType}`;
     const cited = call.reply.sectionsUsed;
     return (
-      `${start}${measured(call.reply.answer)}; cited ` +
+      `${start}${measured(call.reply.answer)}; grade if drug names count as 1 syllable: ` +
+      `${gradeWithDrugNamesAsOneSyllable(call.reply.answer).toFixed(1)}; cited ` +
       (cited.length === 0
         ? "nothing (FAILED)"
         : cited.map((name) => citedVsReal(name, realNames)).join(", "))

@@ -3,7 +3,13 @@
 // and the measured numbers, never the question or the answer. Made-up replies only.
 import { describe, expect, it } from "vitest";
 
-import { dosingDiagnostic, pointerDiagnostics } from "../../ai/answers";
+import { readingGrade } from "@/lib/checks/reading-level";
+
+import {
+  dosingDiagnostic,
+  gradeWithDrugNamesAsOneSyllable,
+  pointerDiagnostics,
+} from "../../ai/answers";
 
 const LONG_ANSWER = Array.from({ length: 130 }, () => "word").join(" ") + " secretanswertext.";
 const REAL_NAMES = ["Dosage and Administration", "Adverse Reactions"];
@@ -51,5 +57,34 @@ describe("diagnostics", () => {
     expect(line).toContain("word count 4 (limit 120) ok");
     expect(line).toContain('numbers: 1 of 1 not in the section (FAILED): "300 mg"');
     expect(line).not.toContain("secretanswertext");
+  });
+});
+
+// T102 diagnostic (owner-approved 2026-12-01): each pointer line also shows the grade if
+// drug names counted as 1-syllable words. Numbers only.
+describe("T102 diagnostic", () => {
+  const SAMPLE =
+    "Galcanezumab galcanezumab galcanezumab is given as a shot. You take it once a month.";
+
+  it("each pointer line shows the extra grade", () => {
+    const [line] = pointerDiagnostics(
+      "normal-001",
+      "emgality",
+      [{ reply: { answer: SAMPLE, sectionsUsed: ["Adverse Reactions"], answerType: "normal" } }],
+      ["Adverse Reactions"],
+    );
+    expect(line).toContain(
+      `grade if drug names count as 1 syllable: ${gradeWithDrugNamesAsOneSyllable(SAMPLE).toFixed(1)};`,
+    );
+  });
+
+  it("counting drug names as 1 syllable gives a lower grade than their real syllables", () => {
+    // "opportunity" has 5 syllables, like "galcanezumab", and isn't a left-out name.
+    const realSyllables = readingGrade(SAMPLE.replace(/galcanezumab/gi, "opportunity"));
+    expect(gradeWithDrugNamesAsOneSyllable(SAMPLE)).toBeCloseTo(-0.2, 1);
+    expect(gradeWithDrugNamesAsOneSyllable(SAMPLE)).toBeLessThan(realSyllables);
+    // With no drug names, it's the same as the check's own grade.
+    const plain = "You take it once a month.";
+    expect(gradeWithDrugNamesAsOneSyllable(plain)).toBe(readingGrade(plain));
   });
 });
