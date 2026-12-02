@@ -4,8 +4,12 @@
 // Protected words are never masked by any layer (owner's decision 1A, 2026-11-27):
 // - drug names: our 4 names, every name on the other-drug list, the class words, and
 //   the "never on the list" words (all through T024's drug-names.ts);
-// - near-miss typos of those drug names ("Reyvo", "Imitrx"; T016's typo rules), unless
-//   the word is on the common first-name list (R22), which is always masked;
+// - near-miss typos of those drug names ("Reyvo", "Imitrx"; T016's typo rules);
+// - EXCEPT any drug word, exact or a near-miss typo, that is on the common first-name
+//   list (R22): it is always masked like a name (T091 option (c+), owner-approved
+//   2026-12-01, extending the near-miss rule to exact names: Yasmin, Hailey, Allegra).
+//   The pipeline still refuses questions that name them as a medicine
+//   (findNameBrandWords, before scrubbing);
 // - words in label section names ("Warnings and Precautions");
 // - relationship words (RELATIONSHIP_WORDS: sister, doctor, grandma, ...), with "-s" or
 //   "'s" (owner-approved 2026-11-27). When the name finder flags one together with a
@@ -166,8 +170,8 @@ function isProtected(word: string, firstNames: ReadonlySet<string>): boolean {
   if (isRelationshipWord(lower)) return true;
   const drug = matchDrugWord(lower);
   if (drug === null) return false;
-  // A near-miss typo of a drug name stays visible, unless it's a common first name.
-  return drug.typedAs === undefined || !firstNames.has(lower);
+  // A drug word stays visible, unless it's a common first name (exact or a typo).
+  return !firstNames.has(lower);
 }
 
 /** True if the word starting at `index` is at the start of a sentence. */
@@ -207,6 +211,21 @@ function introSpans(text: string, firstNames: ReadonlySet<string>): Span[] {
     }
   }
   return spans;
+}
+
+/**
+ * T091 option (c+): the words layer 1 (intro and sign-off phrases: "I'm Kyra.", "my name
+ * is Yasmin", "Thanks, Theo") finds as someone's name, lowercase. A name-and-brand word
+ * found this way isn't counted as a medicine by the refusal step (it's who's asking).
+ * Only for the refusal decision: never store, log, or return it.
+ */
+export function introNameWords(
+  text: string,
+  firstNames: ReadonlySet<string> = COMMON_FIRST_NAMES,
+): Set<string> {
+  return new Set(
+    introSpans(text, firstNames).map((span) => text.slice(span.start, span.end).toLowerCase()),
+  );
 }
 
 type FoundTerm = { text: string; offset: { start: number; length: number } };

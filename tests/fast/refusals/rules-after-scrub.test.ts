@@ -3,9 +3,20 @@
 // protected words, so "Imitrex" and "Ubrelvy" still reach the rules.
 import { describe, expect, it } from "vitest";
 
-import { findDrugs } from "@/lib/refusals/drug-names";
+import { findDrugs, findNameBrandWords } from "@/lib/refusals/drug-names";
 import { applyRefusalRules } from "@/lib/refusals/rules";
 import { scrub } from "@/lib/scrub";
+import { introNameWords } from "@/lib/scrub/names";
+
+/**
+ * T091 option (c+): the same raw check the pipeline makes before scrubbing (name-and-brand
+ * words, minus intro and sign-off names), passed only to the refusal rules.
+ */
+function nameBrands(question: string): Set<string> {
+  const found = findNameBrandWords(question);
+  for (const name of introNameWords(question)) found.delete(name);
+  return found;
+}
 
 import { COMPARISON, OTHER, pass, RULE_CASES } from "./rule-cases";
 
@@ -13,7 +24,7 @@ for (const group of RULE_CASES) {
   describe(`after scrub: ${group.title}`, () => {
     for (const [question, expected] of group.cases) {
       it(`${question} → ${expected.kind}`, () => {
-        expect(applyRefusalRules(scrub(question))).toEqual(expected);
+        expect(applyRefusalRules(scrub(question), nameBrands(question))).toEqual(expected);
       });
     }
   });

@@ -89,7 +89,6 @@ describe("known words that are never masked", () => {
     "What are the side effects of Ubrelvy?",
     "Can I take Reyvow with Sumatriptan?",
     "Does Emgality interact with Advil or Tylenol?",
-    "Is Allegra safe with Reyvow?",
   ])("%j", (text) => {
     expect(maskNames(text)).toBe(text);
   });
@@ -152,5 +151,20 @@ describe("the first-name safeguard (PC-9)", () => {
     expect(firstNamesFile.source_url).toBe("https://www.ssa.gov/oact/babynames/names.zip");
     expect(firstNamesFile.downloaded_on).toMatch(/^\d{4}-\d{2}-\d{2}$/);
     expect(firstNamesFile.count).toBe(firstNamesFile.names.length);
+  });
+});
+
+// T091 option (c+) (owner-approved 2026-12-01): drug words that are also common first
+// names (R22) are masked like names. "Is Allegra safe with Reyvow?" used to stay visible.
+describe("name-and-brand words are masked like names", () => {
+  it.each([
+    ["Is Allegra safe with Reyvow?", "Is [NAME] safe with Reyvow?"],
+    ["Can I take Yasmin with Reyvow?", "Can I take [NAME] with Reyvow?"],
+    [
+      "My daughter Hailey takes Emgality, is that ok?",
+      "My daughter [NAME] takes Emgality, is that ok?",
+    ],
+  ])("%j", (text, masked) => {
+    expect(maskNames(text)).toBe(masked);
   });
 });

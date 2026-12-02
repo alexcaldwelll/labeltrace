@@ -15,13 +15,22 @@
 // 6. Common brands the count queries miss (src/lib/refusals/common-brands.json, owner-
 //    reviewed 2026-11-26) are each confirmed by an openFDA query: the drug label data
 //    first, then Drugs@FDA. If any brand isn't confirmed, the script stops.
+// 7. T091 (owner-approved 2026-12-01): every FDA-approved product in Drugs@FDA, from
+//    openFDA's bulk file (the regular API pages only 25,000 of its ~29,500 records). The
+//    file's address and export date come from api.fda.gov/download.json; it is unzipped
+//    with the system `unzip` tool (on macOS and GitHub's runners), so no new package is
+//    needed. Each product's brand name and active ingredient names go through the same
+//    word rules as steps 2–5.
 //
 // The saved file records the query addresses, the download date, the count, and how
 // each common brand was confirmed.
 //
 // Note: Node runs this file directly by stripping out the type labels. So every
 // import needs its full `.ts` file ending, and this file can't use `enum` or `namespace`.
-import { readFileSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { pathToFileURL } from "node:url";
 
 const BASE = "https://api.fda.gov/drug/label.json";
@@ -80,6 +89,22 @@ export type OtherDrugsFile = {
   names: string[];
   /** How each owner-reviewed common brand was confirmed in openFDA. */
   common_brands: BrandCheck[];
+  /** T091: the Drugs@FDA bulk file the names also came from. */
+  drugsfda?: DrugsFdaSource;
+};
+
+/** T091: which Drugs@FDA bulk file was used. */
+export type DrugsFdaSource = {
+  url: string;
+  /** openFDA's export date for the file, like "2026-12-01". */
+  export_date: string;
+  /** How many Drugs@FDA records it held. */
+  records: number;
+};
+
+/** T091: one Drugs@FDA record, as far as this script reads it. */
+export type DrugsFdaRecord = {
+  products?: { brand_name?: unknown; active_ingredients?: { name?: unknown }[] }[];
 };
 
 /** The owner's list of common brands (src/lib/refusals/common-brands.json). */
@@ -180,15 +205,36 @@ export function nameWords(reply: CountReply): string[] {
   return [...found];
 }
 
+/** T091: the name words in Drugs@FDA records (brand names and active ingredients). */
+export function drugsFdaNameWords(records: readonly DrugsFdaRecord[]): string[] {
+  if (records.length === 0) throw new Error("The Drugs@FDA file has no records.");
+  const found = new Set<string>();
+  const add = (name: unknown) => {
+    if (typeof name !== "string") return;
+    for (const word of name.toLowerCase().match(/[a-z]+/g) ?? []) {
+      if (word.length >= MIN_WORD_LENGTH) found.add(word);
+    }
+  };
+  for (const record of records) {
+    for (const product of record.products ?? []) {
+      add(product.brand_name);
+      for (const ingredient of product.active_ingredients ?? []) add(ingredient.name);
+    }
+  }
+  return [...found];
+}
+
 /**
  * Builds the saved list. Returns the file and the English words the owner hasn't
- * reviewed yet (left off the list, for the owner to review).
+ * reviewed yet (left off the list, for the owner to review). T091: `drugsFdaWords`
+ * (from drugsFdaNameWords) go through the same rules as the openFDA count replies.
  */
 export function buildDrugNameFile(
   replies: readonly CountReply[],
   englishWords: ReadonlySet<string>,
   review: Pick<EnglishWordReview, "kept" | "dropped">,
   downloadedOn: string,
+  drugsFdaWords: readonly string[] = [],
 ): { file: Omit<OtherDrugsFile, "common_brands">; needsReview: string[] } {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(downloadedOn)) {
     throw new Error(`The download date must look like 2026-11-26, not "${downloadedOn}".`);
@@ -201,18 +247,21 @@ export function buildDrugNameFile(
   const removed = new Set<string>([...OUR_NAMES, ...NEVER_OTHER_DRUG]);
   const names = new Set<string>();
   const needsReview = new Set<string>();
-  for (const reply of replies) {
-    for (const word of nameWords(reply)) {
-      if (removed.has(word)) continue;
-      if (!englishWords.has(word)) names.add(word);
-      else if (kept.has(word)) names.add(word);
-      else if (!reviewed.has(word)) needsReview.add(word);
-    }
-  }
+  const consider = (word: string) => {
+    if (removed.has(word)) return;
+    if (!englishWords.has(word)) names.add(word);
+    else if (kept.has(word)) names.add(word);
+    else if (!reviewed.has(word)) needsReview.add(word);
+  };
+  for (const reply of replies) nameWords(reply).forEach(consider);
+  drugsFdaWords.forEach(consider);
   const sorted = [...names].sort();
   return {
     file: {
-      source: "openFDA drug label endpoint (api.fda.gov/drug/label.json), count queries",
+      source:
+        drugsFdaWords.length > 0
+          ? "openFDA drug label endpoint (api.fda.gov/drug/label.json), count queries; and the openFDA Drugs@FDA bulk file (T091)"
+          : "openFDA drug label endpoint (api.fda.gov/drug/label.json), count queries",
       query_urls: [...QUERY_URLS],
       downloaded_on: downloadedOn,
       count: sorted.length,
@@ -220,6 +269,37 @@ export function buildDrugNameFile(
     },
     needsReview: [...needsReview].sort(),
   };
+}
+
+/** T091: downloads and unzips openFDA's Drugs@FDA bulk file. */
+async function downloadDrugsFda(): Promise<{ source: DrugsFdaSource; records: DrugsFdaRecord[] }> {
+  const index = await fetch("https://api.fda.gov/download.json");
+  if (!index.ok) throw new Error(`Download failed: HTTP ${index.status} from download.json`);
+  const body = (await index.json()) as {
+    results?: { drug?: { drugsfda?: { export_date?: string; partitions?: { file?: string }[] } } };
+  };
+  const entry = body.results?.drug?.drugsfda;
+  const url = entry?.partitions?.[0]?.file;
+  if (!url || entry?.partitions?.length !== 1 || !entry.export_date) {
+    throw new Error("Couldn't find one Drugs@FDA bulk file in openFDA's download.json.");
+  }
+  const zip = await fetch(url);
+  if (!zip.ok) throw new Error(`Download failed: HTTP ${zip.status} from ${url}`);
+  const dir = mkdtempSync(join(tmpdir(), "drugsfda-"));
+  try {
+    const zipPath = join(dir, "drugsfda.zip");
+    writeFileSync(zipPath, Buffer.from(await zip.arrayBuffer()));
+    execFileSync("unzip", ["-o", "-q", zipPath, "-d", dir]);
+    const jsonName = readdirSync(dir).find((name) => name.endsWith(".json"));
+    if (!jsonName) throw new Error("The Drugs@FDA zip held no .json file.");
+    const data = JSON.parse(readFileSync(join(dir, jsonName), "utf8")) as {
+      results?: DrugsFdaRecord[];
+    };
+    const records = data.results ?? [];
+    return { source: { url, export_date: entry.export_date, records: records.length }, records };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 }
 
 async function main(): Promise<void> {
@@ -242,7 +322,14 @@ async function main(): Promise<void> {
     String(now.getMonth() + 1).padStart(2, "0"),
     String(now.getDate()).padStart(2, "0"),
   ].join("-");
-  const built = buildDrugNameFile(replies, new Set(english.words), review, today);
+  const drugsFda = await downloadDrugsFda();
+  const built = buildDrugNameFile(
+    replies,
+    new Set(english.words),
+    review,
+    today,
+    drugsFdaNameWords(drugsFda.records),
+  );
   const common = JSON.parse(
     readFileSync(new URL("../src/lib/refusals/common-brands.json", import.meta.url), "utf8"),
   ) as CommonBrandsFile;
@@ -252,7 +339,10 @@ async function main(): Promise<void> {
     // Stay well under openFDA's limit of 240 requests a minute without a key.
     await new Promise((resolve) => setTimeout(resolve, 300));
   }
-  const file = addCommonBrands(built.file, common.brands, checks);
+  const file: OtherDrugsFile = {
+    ...addCommonBrands(built.file, common.brands, checks),
+    drugsfda: drugsFda.source,
+  };
   const needsReview = built.needsReview;
   const out = new URL("../src/lib/refusals/other-drugs.json", import.meta.url);
   writeFileSync(out, JSON.stringify(file, null, 2) + "\n");

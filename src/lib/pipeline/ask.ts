@@ -20,7 +20,12 @@
 // can't start (for example, no API key), that counts as the AI being down.
 //
 // Privacy: the raw question stays in memory only. This file never logs, saves, or
-// sends it back in a reply (FR-021). From step 3 on, every step gets only the scrubbed
+// sends it back in a reply (FR-021). T091 option (c+), owner-approved 2026-12-01: just
+// before scrubbing, the cut question is checked in memory for name-and-brand words (on
+// both the drug list and the first-name list, like Yasmin), minus names the scrubber's
+// intro and sign-off rule finds ("I'm Kyra."). Only what was found goes to step 4, and
+// only to decide the refusal; it is never stored, logged, or returned, and a refusal
+// records only its category. Otherwise, from step 3 on, every step gets only the scrubbed
 // text. An unexpected error in any step is logged through the server logger, with the
 // raw question cut out of its message, and gets "try again later" (owner-approved
 // 2026-11-27), so the route always answers with one of the contract's replies.
@@ -32,7 +37,9 @@ import {
 } from "@/lib/emergency/respond";
 import type { CurrentLabel, Drug } from "@/lib/labels/store";
 import { serverLog } from "@/lib/log/server-log";
+import { findNameBrandWords } from "@/lib/refusals/drug-names";
 import { buildRefusalReply, type RefusalReplyFields } from "@/lib/refusals/respond";
+import { introNameWords } from "@/lib/scrub/names";
 import { scrub } from "@/lib/scrub";
 import { answerForDrug, TOTAL_LIMIT_MS, type AnswerItem, type DrugOutcome } from "./answer";
 import { replyForAnswerType, type AnswerTypeReplyFields } from "./answer-type";
@@ -164,6 +171,9 @@ async function steps(question: string, deps: AskDeps, deadline: number): Promise
 
   // Step 3: scrub (T033, FR-020). Names, emails, and phone numbers are masked. Every
   // later step gets only this text.
+  // T091 option (c+): before scrubbing, in memory, for the refusal decision only.
+  const nameBrandWords = findNameBrandWords(basic.text);
+  for (const name of introNameWords(basic.text)) nameBrandWords.delete(name);
   const scrubbed = scrub(basic.text);
 
   const getLabel = deps.getLabel ?? getSavedLabel;
@@ -177,7 +187,12 @@ async function steps(question: string, deps: AskDeps, deadline: number): Promise
   // other drug, which drug, personal dosing. A personal-dosing summary calls the
   // answer AI with the shared deadline, and never gets the question (it gets a fixed
   // app sentence).
-  const refusal = await buildRefusalReply(scrubbed, { getLabel, answerAI, deadline });
+  const refusal = await buildRefusalReply(scrubbed, {
+    getLabel,
+    answerAI,
+    deadline,
+    nameBrandWords,
+  });
   if (refusal.kind === "reply") {
     return withTruncated({ ...refusal.reply, disclaimer: DISCLAIMER }, basic.truncated);
   }

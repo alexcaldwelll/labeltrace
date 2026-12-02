@@ -5,11 +5,17 @@ import {
   DRUG_CLASS_PHRASES,
   DRUG_CLASS_WORDS,
   findDrugs,
+  findNameBrandWords,
   matchDrugWord,
+  NAME_BRAND_WORDS,
   OTHER_DRUG_NAMES,
 } from "@/lib/refusals/drug-names";
 import otherDrugs from "@/lib/refusals/other-drugs.json";
-import { QUERY_URLS } from "../../../scripts/build-drug-names";
+import {
+  buildDrugNameFile,
+  drugsFdaNameWords,
+  QUERY_URLS,
+} from "../../../scripts/build-drug-names";
 
 describe("other-drugs.json", () => {
   it("our 4 names are never on the other list", () => {
@@ -77,5 +83,60 @@ describe("closer-English rule", () => {
       name: "ibuprofen",
       typedAs: "ibuprofin",
     });
+  });
+});
+
+// T091 (owner-approved 2026-12-01): the Drugs@FDA step, with made-up records (no internet).
+describe("T091: Drugs@FDA names", () => {
+  const records = [
+    {
+      products: [
+        { brand_name: "QELBREE", active_ingredients: [{ name: "VILOXAZINE HYDROCHLORIDE" }] },
+        { brand_name: "Plan B", active_ingredients: [{ name: "LEVONORGESTREL" }] },
+      ],
+    },
+    { products: [{ brand_name: "NEWWORD", active_ingredients: [] }] },
+  ];
+
+  it("collects brand-name and active-ingredient words (4+ letters, lowercase)", () => {
+    expect(drugsFdaNameWords(records).sort()).toEqual(
+      ["hydrochloride", "levonorgestrel", "newword", "plan", "qelbree", "viloxazine"].sort(),
+    );
+  });
+
+  it("uses the same rules: non-English words kept, an unreviewed English word left off for review", () => {
+    const english = new Set(["hydrochloride", "newword", "plan"]);
+    const { file, needsReview } = buildDrugNameFile(
+      [1, 2, 3, 4].map(() => ({ results: [{ term: "Imitrex" }] })),
+      english,
+      { kept: [], dropped: ["hydrochloride", "plan"] },
+      "2026-12-01",
+      drugsFdaNameWords(records),
+    );
+    expect(file.names).toEqual(["imitrex", "levonorgestrel", "qelbree", "viloxazine"]);
+    expect(needsReview).toEqual(["newword"]);
+  });
+
+  it("the saved list records the Drugs@FDA bulk file it came from", () => {
+    expect(otherDrugs.drugsfda?.url).toMatch(
+      /^https:\/\/download\.open\.fda\.gov\/drug\/drugsfda\//,
+    );
+    expect(otherDrugs.drugsfda?.export_date).toMatch(/^\d{4}-\d{2}-\d{2}$/);
+  });
+});
+
+// T091 option (c+) (owner-approved 2026-12-01): words on both the drug list and R22.
+describe("T091: name-and-brand words", () => {
+  it("are exactly the words on both lists (25)", () => {
+    expect(NAME_BRAND_WORDS.size).toBe(25);
+    for (const word of ["yasmin", "skyla", "camila", "hailey", "allegra", "senna"]) {
+      expect(NAME_BRAND_WORDS.has(word)).toBe(true);
+    }
+  });
+
+  it('are found as exact whole words only, capitals and "\'s" ignored', () => {
+    expect([...findNameBrandWords("Can I take YASMIN with Reyvow?")]).toEqual(["yasmin"]);
+    expect([...findNameBrandWords("Is Hailey's dose ok?")]).toEqual(["hailey"]);
+    expect([...findNameBrandWords("Can I take Yasmine with Reyvow?")]).toEqual([]);
   });
 });
