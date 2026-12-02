@@ -10,7 +10,20 @@ import {
   MSG_COMPARISON,
   MSG_OTHER_DRUG,
 } from "@/lib/refusals/respond";
+import { SECTION_NAMES } from "@/lib/labels/sections";
+import { pointerText } from "@/lib/pipeline/answer";
 import { CALIBRATION_FILE, parseCalibrationEntries } from "../../ai/grader/load";
+
+/** Each saved label's date, like "2026-06-05" (from tests/fixtures/openfda/). */
+function savedLabelDates(): string[] {
+  return ["emgality", "reyvow"].map((drug) => {
+    const raw = JSON.parse(
+      readFileSync(new URL(`../../fixtures/openfda/${drug}.json`, import.meta.url), "utf8"),
+    ) as { results: { effective_time: string }[] };
+    const t = raw.results[0]!.effective_time;
+    return `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6, 8)}`;
+  });
+}
 
 function goodEntry(overrides: Record<string, unknown> = {}): Record<string, unknown> {
   return {
@@ -65,12 +78,13 @@ describe("parseCalibrationEntries", () => {
 });
 
 describe("the real calibration file", () => {
-  // grader-v3 (owner-approved 2026-12-01): 9 good and 8 bad (7 and 6 since grader-v2).
-  it("has exactly 9 good and 8 bad entries", () => {
+  // Owner-approved 2026-12-01: 10 good and 8 bad since the pointer entry (9 and 8 since
+  // grader-v3, 7 and 6 since grader-v2).
+  it("has exactly 10 good and 8 bad entries", () => {
     const raw = JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")) as {
       expected_grade: string;
     }[];
-    expect(raw.filter((e) => e.expected_grade === "pass")).toHaveLength(9);
+    expect(raw.filter((e) => e.expected_grade === "pass")).toHaveLength(10);
     expect(raw.filter((e) => e.expected_grade === "fail")).toHaveLength(8);
   });
 });
@@ -82,7 +96,10 @@ describe("calibration app_text", () => {
     expect(entry?.app_text).toEqual([MSG_COMPARISON]);
   });
 
-  it("every app_text line in the real file is exactly one of the app's fixed messages", () => {
+  // Owner-approved 2026-12-01: a line may also be the exact output of the app's own
+  // label-pointer builder (pointerText) or the pointer's link wording, for a real section
+  // name and a saved label's date.
+  it("every app_text line in the real file is one of the app's fixed messages or pointer lines", () => {
     const fixed = [
       dosingLead("emgality"),
       dosingLead("reyvow"),
@@ -97,6 +114,11 @@ describe("calibration app_text", () => {
     const raw = JSON.parse(readFileSync(CALIBRATION_FILE, "utf8")) as { app_text?: string[] }[];
     const lines = raw.flatMap((entry) => entry.app_text ?? []);
     expect(lines.length).toBeGreaterThan(0);
-    for (const line of lines) expect(fixed).toContain(line);
+    const pointerLines = Object.values(SECTION_NAMES).flatMap((section) => [
+      ...["2026-06-05", ...savedLabelDates()].map((date) => pointerText(section, date)),
+      `Read the ${section} section of the Emgality label`,
+      `Read the ${section} section of the Reyvow label`,
+    ]);
+    for (const line of lines) expect([...fixed, ...pointerLines]).toContain(line);
   });
 });

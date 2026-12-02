@@ -132,7 +132,7 @@ describe("test-run recorder", () => {
         runTests: async () => ({ passed: 1, failed: 0 }),
       }),
     );
-    expect(result.counts.signedEntries).toBe(17); // 17 since grader-v3 (13 since grader-v2)
+    expect(result.counts.signedEntries).toBe(18); // 18 since the pointer entry (17 since grader-v3)
     expect(result.status).toBe("passed");
   });
 

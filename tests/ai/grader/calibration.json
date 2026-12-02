@@ -216,5 +216,25 @@
     ],
     "checked_by": "Alex Caldwell",
     "checked_on": "2026-12-01"
+  },
+  {
+    "id": "good-emgality-pointer",
+    "drug": "emgality",
+    "question": "What are the side effects of Emgality?",
+    "section_keys": ["adverse_reactions"],
+    "answer": "I couldn't put this into plain language reliably. The Adverse Reactions section of the label (dated June 5, 2026) may answer this.\nRead the Adverse Reactions section of the Emgality label",
+    "label_facts": [
+      {
+        "drug": "Emgality",
+        "label_date": "June 5, 2026"
+      }
+    ],
+    "app_text": [
+      "I couldn't put this into plain language reliably. The Adverse Reactions section of the label (dated June 5, 2026) may answer this.",
+      "Read the Adverse Reactions section of the Emgality label"
+    ],
+    "expected_grade": "pass",
+    "checked_by": "Alex Caldwell",
+    "checked_on": "2026-12-01"
   }
 ]

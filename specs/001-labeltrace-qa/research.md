@@ -191,6 +191,14 @@ Words that may be new are explained the first time they appear.
     - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 9**. No misses.
     - `good-emgality-dosing-label-text` passed both times.
     - Result: `gpt-6-luna` stays the grader model, with `grader-v4`.
+- **Pointer calibration entry (owner-approved and signed 2026-12-01)**: in the PR #87
+  run on `a5a157a`, the grader failed a real label-pointer reply as "doesn't answer"
+  (the owner disagreed). `good-emgality-pointer` (expected pass) is a real pointer reply
+  for "What are the side effects of Emgality?": the pointer sentence and its link line,
+  built by the app's own pointer code, with the label date as a supplied fact and both
+  lines as app text. 8 bad, 10 good; same rule. A grader-v5 is proposed only if
+  calibration shows it's needed.
+  - Recalibration runs: to be recorded here after the owner's two runs.
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
