@@ -198,7 +198,23 @@ Words that may be new are explained the first time they appear.
   built by the app's own pointer code, with the label date as a supplied fact and both
   lines as app text. 8 bad, 10 good; same rule. A grader-v5 is proposed only if
   calibration shows it's needed.
-  - Recalibration runs: to be recorded here after the owner's two runs.
+  - **Recalibration with the pointer entry (run by the owner on 2026-12-02, U.S.
+    Central)**: `gpt-6-luna`, effort `low`, `grader-v4`, 18 entries (8 bad, 10 good),
+    same rule.
+    - **Run 1**: bad answers caught **8 of 8**, good answers passed **10 of 10**.
+    - **Run 2**: bad answers caught **8 of 8**, good answers passed **9 of 10**. The
+      missed good entry was `good-emgality-pointer`, with the reason: "The reply names
+      the Adverse Reactions section, which was provided, and gives the matching label
+      date. However, the first sentence is not one of the exempt fixed app wordings or a
+      sentence listed in <app_text>, and its claim that the section may answer the
+      question is not supported by the label text."
+    - Both runs met the rule.
+    - **Checked (2026-12-02)**: the entry's `app_text` matches its answer character for
+      character (two lines split by one line break; 130 and 56 characters; no curly
+      quotes, non-plain characters, or extra spaces). The same entry passed in run 1, so
+      this is **grader inconsistency**. Possible contributor, noted only: the pointer's
+      first `app_text` line holds two sentences. No grader-v5 unless real AI-tier runs
+      keep flagging pointers (owner's decision).
 - **What the grader sees**: the scrubbed question, the label sections given to the answer
   AI, and the answer. Never the raw question (FR-020).
 - **Output**: `pass` or `fail`, plus a short reason.
