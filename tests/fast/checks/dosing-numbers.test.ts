@@ -1,8 +1,11 @@
 // T028: the dosing number check (src/lib/checks/dosing-numbers.ts) and the word-for-word
 // fallback (src/lib/refusals/respond.ts; spec PC-7).
+import { readFileSync } from "node:fs";
+
 import { describe, expect, it } from "vitest";
 import { checkDosingNumbers } from "@/lib/checks/dosing-numbers";
 import type { GetLabel } from "@/lib/emergency/respond";
+import { labelSections } from "@/lib/labels/sections";
 import { ask } from "@/lib/pipeline/ask";
 import { dosingLead } from "@/lib/refusals/respond";
 import { FakeAnswerClient } from "../../helpers/fake-ai";
@@ -115,4 +118,46 @@ describe("checkDosingNumbers", () => {
 
   it("a section number like 2.1 passes when it's in the label", () =>
     passes("See section 2.1.", "2.1 Recommended Dosing for Migraine"));
+});
+
+// Owner-approved 2026-12-01 (item 3): a dash joining a number and a unit in the label is
+// read like a space, and in that joined form only, singular or plural both match.
+describe("dash-joined numbers and units", () => {
+  const ok = (summary: string, label: string) => checkDosingNumbers(summary, label).ok;
+
+  it('"30 days" and "30 day" pass against "a 30-day period"', () => {
+    const label = "The safety of more than 4 attacks in a 30-day period has not been established.";
+    expect(ok("No more than 4 attacks in 30 days.", label)).toBe(true);
+    expect(ok("No more than 4 attacks in 30 day.", label)).toBe(true);
+  });
+
+  it('"2 doses" passes against "2-dose"', () => {
+    expect(ok("It comes as 2 doses.", "Given as a 2-dose series.")).toBe(true);
+  });
+
+  it('"2 doses" still fails against "2 dose" with no dash', () => {
+    expect(ok("It comes as 2 doses.", "Given as 2 dose units.")).toBe(false);
+  });
+
+  it('"30 days" fails when the label only has "30 mg"', () => {
+    expect(ok("Take it for 30 days.", "The dose is 30 mg.")).toBe(false);
+  });
+
+  it('a dash between two numbers is still a range ("50-200 mg")', () => {
+    const label = "The dose is 50-200 mg.";
+    expect(ok("The dose is 50-200 mg.", label)).toBe(true);
+    // The dash between 50 and 200 isn't removed, so "50 mg" isn't read into it.
+    expect(ok("The dose is 50 mg.", label)).toBe(false);
+  });
+
+  it("the real case: refusals-007's \"30 days\" against Reyvow's saved section passes", () => {
+    const raw = JSON.parse(
+      readFileSync(new URL("../../fixtures/openfda/reyvow.json", import.meta.url), "utf8"),
+    ) as { results: Record<string, unknown>[] };
+    const section = labelSections(raw.results[0]!).find(
+      (s) => s.field_key === "dosage_and_administration",
+    )!;
+    expect(section.text).toContain("30-day period");
+    expect(ok("Do not treat more than 4 migraine attacks in 30 days.", section.text)).toBe(true);
+  });
 });

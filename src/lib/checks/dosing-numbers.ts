@@ -18,7 +18,10 @@
 // Matching: the claim's words must appear next to each other in the label. Spacing
 // never matters ("120mg" = "120 mg"), and capitals don't matter in units ("120 MG" =
 // "120 mg", owner's decision 3B). Everything else must match exactly: "2" isn't "two",
-// "dose" isn't "doses".
+// "dose" isn't "doses". One exception (owner-approved 2026-12-01): in the label, a dash
+// joining a number and a unit is read like a space ("30-day" = "30 day"), and in that
+// joined form only, the unit may be singular or plural ("30-day" matches "30 days"). A
+// dash between two numbers is still a range.
 //
 // Limits (the grader sample covers these, FR-036): the check can't tell which dose a
 // number belongs to (240 mg is in the Emgality label as the loading dose), and it can't
@@ -162,13 +165,45 @@ export function findNumberClaims(summary: string): NumberClaim[] {
   return claims;
 }
 
-function sameToken(claimToken: string, labelToken: string): boolean {
-  if (isUnit(claimToken)) return claimToken.toLowerCase() === labelToken.toLowerCase();
-  return claimToken === labelToken;
+/** A label word, and whether a dash joined it to the number before it ("30-day"). */
+type LabelToken = { text: string; joined: boolean };
+
+/**
+ * The label's words, with a dash between a number and a unit removed and the unit marked
+ * as joined ("30-day" → "30", "day" (joined)). A dash between two numbers stays (a range).
+ */
+function labelWords(tokens: readonly string[]): LabelToken[] {
+  const out: LabelToken[] = [];
+  for (let i = 0; i < tokens.length; i++) {
+    const token = tokens[i]!;
+    if (
+      RANGE_WORDS.has(token) &&
+      token !== "to" &&
+      isNumber(tokens[i - 1] ?? "") &&
+      isUnit(tokens[i + 1])
+    ) {
+      out.push({ text: tokens[i + 1]!, joined: true });
+      i += 1;
+      continue;
+    }
+    out.push({ text: token, joined: false });
+  }
+  return out;
+}
+
+function sameToken(claimToken: string, label: LabelToken): boolean {
+  if (isUnit(claimToken)) {
+    const claim = claimToken.toLowerCase();
+    const word = label.text.toLowerCase();
+    if (claim === word) return true;
+    // Only a dash-joined unit may differ by a plural "s" ("30-day" = "30 days").
+    return label.joined && (claim === `${word}s` || `${claim}s` === word);
+  }
+  return claimToken === label.text;
 }
 
 /** True if the claim's words appear next to each other in the label's words. */
-function inLabel(claim: NumberClaim, labelTokens: readonly string[]): boolean {
+function inLabel(claim: NumberClaim, labelTokens: readonly LabelToken[]): boolean {
   for (let start = 0; start + claim.tokens.length <= labelTokens.length; start++) {
     if (claim.tokens.every((token, k) => sameToken(token, labelTokens[start + k]!))) {
       return true;
@@ -181,7 +216,7 @@ export type DosingNumberResult = { ok: boolean; claims: NumberClaim[]; missing: 
 
 /** Checks every number claim in the summary against the section text. */
 export function checkDosingNumbers(summary: string, sectionText: string): DosingNumberResult {
-  const labelTokens = tokens(sectionText);
+  const labelTokens = labelWords(tokens(sectionText));
   const claims = findNumberClaims(summary);
   const missing = claims.filter((claim) => !inLabel(claim, labelTokens));
   return { ok: missing.length === 0, claims, missing };
